@@ -1,101 +1,91 @@
-# 一起听 (Listen Together)
+﻿# 一起听 (Listen Together)
 
 > 作者：deepseekharness 和 joycode
 
-一个面向 Minecraft 1.20.1 的**全服同步音乐播放器**模组：由服务器统一播放，所有在线玩家同步收听同一首歌。
+面向 Minecraft 的**全服同步音乐播放器** mod：由服务器统一播放，所有在线玩家同步收听同一首歌；支持 Forge 1.20.1、Fabric 1.20.1 和 Fabric 26.3。
 
-当前构建：
+**最新版本：1.3.3**  
+[下载 Release](https://github.com/Cagedxu/Listentogether/releases/tag/v1.3.3) · [问题反馈](https://github.com/Cagedxu/Listentogether/issues)
 
-- **Forge 1.20.1**：根目录工程，`build/libs/Listentogether-1.3.3.jar`（含英语适配）
-- **Fabric 1.20.1**：`fabric-1.20.1/` 独立工程，`musicmod-fabric-1.20.1-1.0.0.jar`
-- **Fabric 1.21.1 / NeoForge 1.21.1**：按用户要求暂停，暂不继续移植
+---
 
-> 内部 mod id 仍为 `musicmod`，以便兼容已有配置、缓存与存档；模组显示名已改为「一起听」。
+## 支持平台
+
+| 平台 | Minecraft | 环境 | 构建产物 |
+| --- | --- | --- | --- |
+| Forge | 1.20.1 | Java 17，Forge 47+ | `build/libs/Listentogether-1.3.3-forge.jar` |
+| Fabric | 1.20.1 | Java 17，Fabric Loader 0.15+，Fabric API 0.92+ | `fabric-1.20.1/build/libs/Listentogether-1.3.3-fabric.jar` |
+| Fabric | 26.3 | Java 25，Fabric Loader 0.20.1+，Fabric API 0.169.4+26.3 | `fabric-26.3/build/libs/Listentogether-1.3.3-fabric.jar` |
+
+客户端与服务端都需要安装对应平台版本。SMTC 仅 Windows 可用；Forge 1.20.1 提供基准功能，两个 Fabric 工程保持同步移植。
 
 ## 功能
 
-- **全服同步播放**：播放 / 暂停 / 停止 / 上一首 / 下一首 / 进度跳转，所有玩家保持一致。
-- **英语适配**：Forge 1.20.1 的界面、HUD、上传界面、命令反馈与聊天消息支持英文。
-- **精简模式**：无歌单入口的紧凑界面；播放器底部列表按钮可查看正在播放队列。
-- **歌单**：服务器共享歌单，支持新建、重命名、删除、添加 / 移除歌曲、按歌单顺序播放。
-- **内置歌单**：每个玩家本地内置「❤ 收藏」与「🕘 最近播放」；全部歌曲列表中的 ♥ 按钮会直接同步到收藏歌单。
-- 歌曲库扫描与元数据：标题、艺术家、专辑、时长、封面、内嵌歌词与同名 `.lrc`。
-- 歌词：HUD 歌词、详情页滚动歌词、双语翻译、点击歌词跳转；可选 **3D 世界歌词**（视线前方漂浮、逐字浮现、手绘抖动、暖白发光，默认开启；歌词快离开视野或距离过远时可平滑跟随屏幕，默认开启）。
-- 界面：播放器风格（居中窗口 + 标题栏 + 左侧导航 + 列表 + 详情 + 底部播放栏）与精简模式；窗口四周带遮罩，可点击标题栏右侧 ✕ 关闭。
-- 播放模式：顺序播放、单曲循环、随机播放。
-- 音频格式：MP3、OGG、FLAC、WAV、AIFF、AU、M4A、MP4、AAC 等（依内置解码库而定）。
-- 管理员可上传音乐到服务器（优先使用系统文件选择器；无头环境下自动切换为游戏内路径输入）；服务器无人时可配置继续 / 暂停 / 停止。
+- **全服同步播放**：播放、暂停、停止、上一首、下一首、进度跳转和播放模式（顺序 / 单曲循环 / 随机）保持同步。
+- **播放队列**：显示当前歌曲与即将播放的歌曲，支持点击选取、双击播放、从队列移除歌曲。
+- **歌单**：服务器共享歌单支持创建、重命名、删除、增删歌曲和按歌单顺序播放；此外每个玩家有本地「❤ 收藏」与「🕘 最近播放」。
+- **歌曲库与标签**：扫描标题、艺术家、专辑、时长、封面、内嵌歌词与同名 `.lrc`；支持 OP 上传、系统文件选择器、多选上传、传输限速和文件命名规则。
+- **标签编辑**：独立编辑界面，可修改曲名 / 作者 / 专辑 / 封面 / 歌词，支持在线搜索封面、歌词和歌曲信息；搜索结果支持按来源（网易云、QQ 音乐、酷狗等）筛选。
+- **歌词**：HUD 歌词、详情页滚动歌词、双语翻译、逐字/逐词动画、点击跳转；支持 **3D 世界歌词**（手绘抖动、暖白发光、离屏跟随屏幕边缘）与 **罗马音显示**（由可选拓展提供）。
+- **沉浸模式**：按 `F9` 手动进入/退出；将游戏画面作为动态背景，隐藏常规 HUD，显示大封面、歌曲信息、左侧控制按钮和右侧滚动歌词。长时间不操作会自动进入沉浸模式，默认关闭，可在设置中开启。
+- **Windows 媒体控制**：SMTC 支持系统媒体面板显示封面、歌曲信息和播放控制；音量键在游戏前台时直接调整模组音量。
+- **播放状态持久化**：退出时保存播放模式，下次启动恢复。
+- **环境音效**：水下低通、矿洞回音、下界 / 末地回音，可在设置中分别开关。
+- **播放统计**：记录歌曲播放次数；在游戏内达成对应进度。
+- **多语言与主题**：浅色 / 深色主题；中文（普通话 / 繁體）、英文、日文、韩文、俄文、法文核心界面本地化。
+- **管理员上传**：支持 Windows 系统文件选择器和无头环境路径输入；服务器可配置无人播放行为、传输限速与歌曲目录。
 
-## 歌单使用
+## 使用说明
 
-### 图形界面
-
-1. 按 `F8` 打开播放器（默认键位，可在控制设置中修改），点击左侧 **≡ 歌单**。
-2. **新建 / 重命名 / 删除** 面板位于歌单列表右侧：输入名称后点「新建歌单」；选中自定义歌单后可重命名，删除需点两次确认。
-3. 双击歌单进入详情，双击歌曲即可按歌单顺序播放；点击行尾 `✕` 移除歌曲。
-4. 歌单详情右上角提供 **`[ + 添加歌曲 ]`**：打开一个**全新的添加歌曲界面**（独立 Screen，歌单详情页完全不再渲染，后方信息不会透出）。勾选歌曲（可多选）后点 **确定** 批量加入；点 **取消** 或按 ESC 放弃本次勾选并返回歌单详情。
-5. 在「全部歌曲 / 歌手 / 专辑」列表选中歌曲后，点击底部 **`[ + 歌单 ]`**，也可选择目标歌单添加。
-
-「❤ 收藏」与「🕘 最近播放」是本地内置歌单：
-
-- 点击全部歌曲列表中的 ♥ / ♡，会立即从「收藏」加入或移除对应歌曲；
-- 最近播放由服务器实际播放记录自动生成，并保存在 `musicmod_cache/recent_played.txt`；
-- 内置歌单不可重命名 / 删除，但可以在详情页直接移除其中的歌曲。
-
-自定义歌单由服务器统一保存并同步给所有玩家；自定义歌单的编辑与播放操作需要 OP（等级 2）。
-
-### 命令
-
-```text
-/music playlist                       查看所有歌单
-/music playlist show <歌单名>          查看歌单内容
-/music playlist play <歌单名>          按歌单顺序播放（OP）
-/music playlist create <歌单名>        新建歌单（OP）
-/music playlist rename "旧名" <新名>   重命名（OP，含空格的名字需加引号）
-/music playlist delete <歌单名>        删除歌单（OP）
-/music playlist add "歌单名" <歌曲>    添加歌曲（OP，支持标题/文件名模糊匹配）
-/music playlist remove "歌单名" <歌曲> 移除歌曲（OP）
-```
-
-### 存储
-
-歌单保存在服务器工作目录下的：
-
-```text
-config/musicmod/playlists.json
-```
-
-格式为带版本号的 JSON，采用「先写临时文件再原子替换」方式保存；歌曲文件仍放在
-`config/musicmod/songs/`（可通过服务器配置修改）。收藏与最近播放属于玩家本地数据，
-分别位于 `musicmod_cache/favorites.json` 与 `musicmod_cache/recent_played.txt`。
+- 默认打开播放器按键：`F8`（可在控制设置中修改）。
+- 沉浸模式：`F9`；`Esc`、`W/A/S/D` 等操作可退出或唤回常规界面。
+- `F9` 手动进入与挂机自动进入是两个独立行为；“挂机自动进入沉浸模式”在设置中默认关闭。
+- 歌曲由服务器管理员自行提供；本 mod 不包含音乐、封面或歌词文件。
 
 ## 构建
 
-需要 JDK 17 与 Gradle Wrapper：
+### Forge 1.20.1
 
 ```bash
 ./gradlew build
 ```
 
-产物位于 `build/libs/`。客户端与服务端都需要安装本模组；网络协议版本为 `5`，新旧版本不能混连。
+产物：`build/libs/Listentogether-1.3.3-forge.jar`
 
-## 内置开源音频库
+### Fabric 1.20.1
 
-这些库以各自许可证分发，感谢作者：
+```bash
+./gradlew -p fabric-1.20.1 build
+```
 
-- Tritonus Share 0.3.7.4 — LGPL-2.1
-- MP3SPI 1.9.5.4 + JLayer 1.0.1.4 — LGPL-2.1
-- VorbisSPI 1.0.3.3 + JOrbis 0.0.17.4 — LGPL-2.1
-- jFLAC Codec 1.5.2 — LGPL-2.1
-- JAAD (Tianscar fork) 0.9.4 — Apache-2.0（以上游 POM 声明为准）
+产物：`fabric-1.20.1/build/libs/Listentogether-1.3.3-fabric.jar`
 
-完整版权与源码地址见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，LGPL-2.1 与 Apache-2.0
-全文位于 `LICENSES/`。
+### Fabric 26.3
 
-## 许可证
+26.3 使用 Gradle 9.8.2 和 Java 25，请使用该工程自己的 Gradle Wrapper：
 
-- 本模组自身代码：**GNU General Public License v3.0 only**，见 [LICENSE](LICENSE)。
-- 3D 世界歌词的交互与视觉设计参考了 [DangoMusic](https://github.com/Sorihiko/DangoMusic)（GPL-3.0）；本模组为独立实现，未复制其源代码。
-- 第三方音频库：LGPL-2.1 / Apache-2.0，见上述第三方声明。
-- 本模组不附带任何音乐、封面或歌词文件；歌曲由服务器管理员自行提供。
+```bash
+cd fabric-26.3
+./gradlew build
+```
 
+产物：`fabric-26.3/build/libs/Listentogether-1.3.3-fabric.jar`
+
+更多移植与验证记录见 [PORTING.md](PORTING.md)。
+
+## 配置与存储
+
+- Forge：客户端与服务端配置位于 `config/`；服务器歌曲目录默认 `config/musicmod/songs/`，歌单默认 `config/musicmod/playlists.json`。
+- Fabric：配置使用 `config/musicmod-client.properties` 与 `config/musicmod-server.properties`；歌曲与歌单目录默认同上。
+- 本地缓存：`musicmod_cache/`（收藏、最近播放、已下载歌曲、罗马音缓存等）。
+
+## 开源与第三方组件
+
+- 本 mod 自身代码：**GNU General Public License v3.0 only**，见 [LICENSE](LICENSE)。
+- 3D 世界歌词的交互与视觉设计参考了 [DangoMusic](https://github.com/Sorihiko/DangoMusic)（GPL-3.0）；本项目为独立实现，未复制其源代码。
+- 音频解码库、JNA 与 JMTC 等第三方组件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。音频库以 LGPL-2.1 / Apache-2.0 等许可分发。
+- Forge 版将部分音频解码库合并进 mod jar；Fabric 版使用 nested jar。各平台保留相应许可证、版权声明与源码地址。
+
+## 致谢
+
+感谢所有上游音频库、Fabric / Forge 社区以及提供反馈与测试的玩家。

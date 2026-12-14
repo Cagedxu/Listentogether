@@ -4,45 +4,67 @@
 
 | 目标 | 加载器 | Minecraft | 状态 |
 | --- | --- | --- | --- |
-| 现有 | Forge | 1.20.1 | 可用，功能基准 |
-| 新增 | Fabric | 1.20.1 | 联机验证通过：WAV/MP3/OGG/FLAC/M4A、双客户端同步、暂停位置、歌单持久化 |
-| 新增 | Fabric | 1.21.1 | **已暂停**（用户要求先不做） |
-| 新增 | NeoForge | 1.21.1 | **已暂停**（用户要求先不做） |
+| 基准 | Forge | 1.20.1 | 可用；当前功能基准 |
+| 移植 | Fabric | 1.20.1 | 可用；已同步 Forge 1.3.3 主要功能 |
+| 移植 | Fabric | 26.3 | 已完成编译与打包；运行时回归验证待补充 |
+| 计划 | Fabric | 1.21.1 | **已暂停**（用户要求先不做） |
+| 计划 | NeoForge | 1.21.1 | **已暂停**（用户要求先不做） |
 
-> 1.21.1 生态主流为 NeoForge；经确认，1.21.1 以 NeoForge 为目标。
+> 1.21.1 生态主流为 NeoForge；1.21.1 目标以 NeoForge 为主，当前不继续开发。
 
 ## 当前工程结构
 
 ```text
-musicmod/                 # Forge 1.20.1（原工程）
-fabric-1.20.1/            # Fabric 1.20.1 独立构建
+musicmod/                    # Forge 1.20.1（基准工程）
+fabric-1.20.1/               # Fabric 1.20.1 独立构建
   src/main/java/com/musicmod/compat/   # Fabric 兼容层
-  src/main/java/com/musicmod/network/  # Fabric 通道
+  src/main/java/com/musicmod/network/  # Fabric 通信层
+fabric-1.21.1/               # Fabric 1.21.1（已暂停）
+fabric-26.3/                 # Fabric 26.3 独立构建
+  src/main/java/com/musicmod/compat/   # 26.3 兼容层
+  src/main/java/com/musicmod/network/  # 26.3 Payload 通信
 ```
 
-Fabric 1.20.1 目前是独立项目，保留了 Forge 版源码的类结构，便于先验证行为；
-后续抽出 `common` 模块时，再把音频、标签、歌单、歌词等无关代码上移。
+罗马音与其他可选拓展为独立工程，不放在本仓库主分支中。
 
-## Fabric 1.20.1 已完成
+## 移植版本
+
+- **Forge 1.20.1**：根目录工程，功能基准；Java 17。
+- **Fabric 1.20.1**：Java 17，Fabric Loader 0.15+，Fabric API 0.92+；已同步 1.3.3 的主要 UI、队列、标签、3D 歌词、SMTC / 音量键、播放持久化、环境音效和沉浸模式。
+- **Fabric 26.3**：Java 25，Fabric Loader 0.20.1+，Fabric API 0.169.4+26.3，Loom 1.19.7，Gradle 9.8.2；已完成编译、打包和发布。
+- **Fabric 1.21.1**：按用户要求暂停；阶段成果不保证可用。
+
+## Fabric 1.20.1
 
 - Loom + official Mojang mappings + Fabric API；
 - Fabric 入口：`MusicModFabric` / `MusicModFabricClient`；
 - 配置层从 `ForgeConfigSpec` 换成轻量 `ConfigSpec`（properties 文件）；
-- 网络层改为 Fabric `s2c` / `c2s` 通道，18 个内部包重新分派；
+- 网络层改为 Fabric `s2c` / `c2s` 通道，内部包重新分派；
 - 事件改为 Fabric API：生命周期、玩家加入/离开、tick、命令、HUD、按键、连接/断开；
-- 音频库改为 Fabric nested jar（`include`），jaad 核心内联但排除 SPI；保留 LGPL/Apache 许可证；
+- 音频库改为 Fabric nested jar（`include`），jaad 核心内联但排除 SPI；保留 LGPL / Apache 许可证；
 - 增加自定义 WAV reader，并改为下载完成后从文件播放，避开 mp3spi 对 WAV 的误判；
-- 构建成功；专用服务器 + 开发客户端实际联机：WAV 12 秒完整播放、暂停位置保持、歌单持久化通过；
-- MP3/OGG/FLAC/M4A 均完成下载与实际播放，格式识别为正确的 44.1kHz 立体声；
-- 双客户端（SyncA / SyncB）同时连接，同一首歌同时开始、同时结束并同步续播。
+- 已验证 WAV / MP3 / OGG / FLAC / M4A 下载与播放、双客户端同步、暂停位置、歌单持久化（1.0.0 时期记录）。
 
-## 下一步：1.20.1 Fabric 剩余验证
+## Fabric 26.3
 
-1. 验证上传界面、HUD、歌词在联机下的完整路径；
-2. 验证非 OP 的只读操作与 OP 权限路径；
-3. 1.21.1 按用户要求暂停，不继续。
+26.3 使用全新的未混淆运行时名称与客户端渲染/输入 API，工程在独立目录维护：
 
-## 1.21.1 计划
+- Minecraft `26.3`，Java `25`，Fabric Loader `0.20.1`，Fabric API `0.169.4+26.3`；
+- Loom `1.19.7`，Gradle `9.8.2`；根目录旧 wrapper 为 Gradle 8.8，不能用于 26.3；
+- 使用 `net.minecraft.resources.Identifier`、`GuiGraphicsExtractor`、`LegacyScreen` 兼容层、新的输入事件和 `KeyMapping`；
+- 网络改用 Fabric 26.3 的 `CustomPacketPayload` / `PayloadTypeRegistry` / `ServerPlayNetworking` / `ClientPlayNetworking`；
+- 存档数据改用 `SavedDataType`；
+- SMTC / 音量键使用 Windows native 与 JNA；
+- 已完成：
+  - Forge 1.3.3 的界面、主题、队列、歌单、标签编辑、在线搜索、歌曲删除、播放统计、环境音效、3D 歌词、沉浸模式、播放持久化等功能移植；
+  - 客户端 / 服务端编译；
+  - 构建产物 `Listentogether-1.3.3-fabric.jar`。
+- 待补充：
+  - 在真实 26.3 客户端中进行完整游戏内回归（歌词、SMTC、标签、上传、沉浸模式）；
+  - 联机双客户端同步验证；
+  - 如发现 API 行为差异，继续修正兼容层。
+
+## Fabric 1.21.1 计划（暂停）
 
 ### Fabric 1.21.1
 
@@ -55,12 +77,13 @@ Fabric 1.20.1 目前是独立项目，保留了 Forge 版源码的类结构，�
 
 - 网络改为 `RegisterPayloadHandlersEvent` / payload 注册；
 - 事件、配置、客户端扩展点按 NeoForge 1.21.1 适配；
-- 与 Fabric 1.21.1 共享 1.21.1 的客户端/网络差异层。
+- 与 Fabric 1.21.1 共享 1.21.1 的客户端 / 网络差异层。
 
 ## 关键风险
 
-1. **客户端类隔离**：Fabric 专用服务器已能启动，但后续仍需确保 GUI/按键/HUD 类不会被服务端加载。
-2. **音频 SPI**：Fabric nested jar 的 ServiceLoader 行为需要实际播放验证；已为主 jar 添加合并的 SPI 文件，并让文件播放按扩展名直接选 reader。
-3. **1.21.1 网络层**：1.20.1 与 1.21.1 的 payload API 差异大，不能直接复制。
-4. **LGPL 合规**：Fabric 版以 nested jar 分发，优于 Forge 版合并类文件；仍需保留 notices 与源码地址。
-5. **测试成本**：编译/启动通过不等于功能通过，四个目标都要实际联机验证。
+1. **客户端类隔离**：Fabric 专用服务器已能启动，但仍需确保 GUI / 按键 / HUD 类不会被服务端加载。
+2. **音频 SPI**：Fabric nested jar 的 ServiceLoader 行为仍依赖运行环境；文件播放会按扩展名直接选择 reader。
+3. **26.3 API 行为**：编译通过不代表渲染、输入、网络 payload 行为全部正确；26.3 需要实际游戏内验证。
+4. **1.21.1 网络层**：1.20.1 与 1.21.1 的 payload API 差异大，不能直接复制。
+5. **LGPL 合规**：Forge 版合并音频类文件，Fabric 版使用 nested jar；两者都需保留 notices 与源码地址。
+6. **测试成本**：编译 / 启动通过不等于功能通过；三个目标都要实际联机验证。

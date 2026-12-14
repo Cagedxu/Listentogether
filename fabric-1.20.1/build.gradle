@@ -1,0 +1,92 @@
+plugins {
+    id 'fabric-loom' version '1.7.4'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = "Listentogether-${project.mod_version}-fabric"
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    archiveVersion.set('')
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+repositories {
+    mavenCentral()
+}
+
+// 用于双客户端联机验证；不影响正常构建
+loom {
+    runs {
+        client2 {
+            client()
+            configName = "Fabric Client 2"
+            runDir = "run2"
+        }
+    }
+}
+
+configurations {
+    jaadLib
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // 与 Forge 版相同的音频解码库。Fabric 使用 nested jar（include）方式，
+    // 不合并类文件，便于保留各库许可证与替换能力。
+    implementation("com.googlecode.soundlibs:tritonus-share:0.3.7.4") { exclude group: 'junit', module: 'junit' }
+    implementation("com.googlecode.soundlibs:mp3spi:1.9.5.4") { exclude group: 'junit', module: 'junit' }
+    implementation("com.googlecode.soundlibs:vorbisspi:1.0.3.3") { exclude group: 'junit', module: 'junit' }
+    implementation("org.jflac:jflac-codec:1.5.2") { exclude group: 'junit', module: 'junit' }
+    implementation("com.tianscar.javasound:jaad:0.9.4")
+    implementation("net.jthink:jaudiotagger:3.0.1")
+    jaadLib("com.tianscar.javasound:jaad:0.9.4")
+
+    implementation("net.java.dev.jna:jna:5.13.0")
+    implementation("net.java.dev.jna:jna-platform:5.13.0")
+
+    include("com.googlecode.soundlibs:tritonus-share:0.3.7.4")
+    include("com.googlecode.soundlibs:mp3spi:1.9.5.4")
+    include("com.googlecode.soundlibs:vorbisspi:1.0.3.3")
+    include("com.googlecode.soundlibs:jlayer:1.0.1.4")
+    include("com.googlecode.soundlibs:jorbis:0.0.17.4")
+    include("org.jflac:jflac-codec:1.5.2")
+    include("net.jthink:jaudiotagger:3.0.1")
+    include("net.java.dev.jna:jna:5.13.0")
+    include("net.java.dev.jna:jna-platform:5.13.0")
+    // jaad 的 SPI 会误判 WAV/MP3；只内联核心类，排除其 SPI 服务与 reader。
+}
+
+processResources {
+    inputs.property "version", project.version
+    filteringCharset = 'UTF-8'
+}
+
+tasks.named('jar', Jar).configure {
+    from('LICENSE')
+    from('THIRD_PARTY_NOTICES.md')
+    from('LICENSES') {
+        into 'META-INF/licenses'
+    }
+
+    // jaad 核心内联，但排除其 SPI，避免 Java Sound 误判 WAV/MP3。
+    from({ configurations.jaadLib.files.collect { zipTree(it) } }) {
+        exclude 'META-INF/services/**'
+        exclude 'META-INF/MANIFEST.MF'
+        exclude 'net/sourceforge/jaad/spi/javasound/**'
+    }
+}
