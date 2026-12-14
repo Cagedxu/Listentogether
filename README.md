@@ -1,4 +1,4 @@
-﻿# 一起听 (Listen Together)
+# 一起听 (Listen Together)
 
 > 作者：deepseekharness 和 joycode
 

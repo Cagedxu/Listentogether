@@ -1,4 +1,4 @@
-﻿# Third-Party Notices
+# Third-Party Notices
 
 「一起听」(Listen Together) 的本体代码以 **GPL-3.0-only** 发布（见根目录 `LICENSE`）。
 

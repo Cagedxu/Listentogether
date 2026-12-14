@@ -1,4 +1,4 @@
-﻿# Modrinth 发布清单
+# Modrinth 发布清单
 
 - **项目名**：一起听 (Listen Together)
 - **版本**：`1.3.3`
