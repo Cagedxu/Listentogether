@@ -38,6 +38,13 @@ public class ModKeyBindings {
             "key.musicmod.seek_forward", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_RIGHT, "key.categories.musicmod");
 
+    /** F9 进入/退出沉浸模式 */
+    public static final KeyMapping IMMERSIVE = new KeyMapping(
+            "key.musicmod.immersive",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_F9,
+            "key.categories.musicmod");
+
     /** N 键循环切换播放模式：顺序 → 单曲循环 → 随机 */
     public static final KeyMapping CYCLE_PLAY_MODE = new KeyMapping(
             "key.musicmod.cycle_play_mode",
@@ -48,6 +55,7 @@ public class ModKeyBindings {
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(OPEN_PLAYER);
+        event.register(IMMERSIVE);
         event.register(CYCLE_PLAY_MODE);
         event.register(PREV_TRACK);
         event.register(NEXT_TRACK);

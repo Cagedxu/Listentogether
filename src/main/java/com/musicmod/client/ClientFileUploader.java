@@ -230,27 +230,34 @@ public class ClientFileUploader {
                 tags.coverImage, tags.coverMime, "");
         Minecraft mc = Minecraft.getInstance();
         final boolean[] handled = {false};
-        ConfirmScreen confirm = new ConfirmScreen(edit -> {
-            handled[0] = true;
-            mc.setScreen(null);
-            if (edit) {
-                mc.setScreen(new TagEditorScreen(file, initial, data -> startUpload(file),
-                        ClientFileUploader::processNextUpload));
-            } else {
-                startUpload(file);
+        // prepareUpload 在 musicmod-upload 守护线程执行，界面创建与 setScreen 必须回到渲染线程。
+        mc.execute(() -> {
+            if (mc.player == null) {
+                processNextUpload();
+                return;
             }
-        }, Component.literal(Lang.tr("歌曲标签不完整")),
-                Component.literal(Lang.tr("缺少: ") + what.toString().trim()
-                        + "\n" + Lang.tr("要先编辑标签，还是直接上传？")),
-                Component.literal(Lang.tr("编辑标签")),
-                Component.literal(Lang.tr("直接上传"))) {
-            @Override
-            public void onClose() {
-                super.onClose();
-                if (!handled[0]) processNextUpload();
-            }
-        };
-        mc.setScreen(confirm);
+            ConfirmScreen confirm = new ConfirmScreen(edit -> {
+                handled[0] = true;
+                mc.setScreen(null);
+                if (edit) {
+                    mc.setScreen(new TagEditorScreen(file, initial, data -> startUpload(file),
+                            ClientFileUploader::processNextUpload));
+                } else {
+                    startUpload(file);
+                }
+            }, Component.literal(Lang.tr("歌曲标签不完整")),
+                    Component.literal(Lang.tr("缺少: ") + what.toString().trim()
+                            + "\n" + Lang.tr("要先编辑标签，还是直接上传？")),
+                    Component.literal(Lang.tr("编辑标签")),
+                    Component.literal(Lang.tr("直接上传"))) {
+                @Override
+                public void onClose() {
+                    super.onClose();
+                    if (!handled[0]) processNextUpload();
+                }
+            };
+            mc.setScreen(confirm);
+        });
     }
 
     private static boolean blank(String s) {

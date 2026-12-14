@@ -14,9 +14,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import java.lang.reflect.Method;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.List;
@@ -27,6 +30,24 @@ import java.util.List;
  */
 @Mod.EventBusSubscriber(modid = MusicMod.MOD_ID, value = Dist.CLIENT)
 public class ClientEventHandler {
+    private static final Method CAMERA_SET_POSITION;
+    static {
+        Method m = null;
+        try {
+            // 生产环境方法名会被混淆，不能按字符串查找；按唯一签名找 void(Vec3)。
+            for (Method candidate : net.minecraft.client.Camera.class.getDeclaredMethods()) {
+                if (candidate.getParameterCount() == 1
+                        && candidate.getParameterTypes()[0] == net.minecraft.world.phys.Vec3.class
+                        && candidate.getReturnType() == void.class) {
+                    m = candidate;
+                    m.setAccessible(true);
+                    break;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        CAMERA_SET_POSITION = m;
+    }
 
     @SubscribeEvent
     public static void onClientPlayerLoggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
@@ -46,6 +67,9 @@ public class ClientEventHandler {
         lyricsCacheLines = null;
         WorldLyricsRenderer.reset();
         SmtcController.shutdown();
+        lastActivityMs = 0L;
+        lastActivityX = lastActivityY = lastActivityZ = Double.NaN;
+        lastActivityYaw = lastActivityPitch = Float.NaN;
         MusicMod.LOGGER.info(Lang.tr("一起听 client stopped playback on disconnect"));
     }
 
@@ -54,6 +78,40 @@ public class ClientEventHandler {
      */
     private static boolean fontThemeChecked = false;
     private static int smtcTickCounter = 0;
+    private static long lastActivityMs = 0L;
+    private static double lastActivityX = Double.NaN;
+    private static double lastActivityY = Double.NaN;
+    private static double lastActivityZ = Double.NaN;
+    private static float lastActivityYaw = Float.NaN;
+    private static float lastActivityPitch = Float.NaN;
+
+    /** 玩家有移动/视角变化时重置挂机计时。 */
+    public static void markActivity() {
+        lastActivityMs = System.currentTimeMillis();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            lastActivityX = mc.player.getX();
+            lastActivityY = mc.player.getY();
+            lastActivityZ = mc.player.getZ();
+            lastActivityYaw = mc.player.getYRot();
+            lastActivityPitch = mc.player.getXRot();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onKeyInput(InputEvent.Key event) {
+        if (event.getAction() != 0) markActivity();
+    }
+
+    @SubscribeEvent
+    public static void onMouseInput(InputEvent.MouseButton event) {
+        if (event.getAction() != 0) markActivity();
+    }
+
+    @SubscribeEvent
+    public static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
+        markActivity();
+    }
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
@@ -70,6 +128,42 @@ public class ClientEventHandler {
             }
         }
         if (mc.player == null) return;
+
+        long now = System.currentTimeMillis();
+        if (lastActivityMs == 0L) markActivity();
+        double moved = Double.isNaN(lastActivityX) ? 0.0
+                : Math.abs(mc.player.getX() - lastActivityX)
+                + Math.abs(mc.player.getY() - lastActivityY)
+                + Math.abs(mc.player.getZ() - lastActivityZ);
+        if (moved > 0.02D) markActivity();
+
+        float yaw = mc.player.getYRot();
+        float pitch = mc.player.getXRot();
+        if (Float.isNaN(lastActivityYaw)) {
+            lastActivityYaw = yaw;
+            lastActivityPitch = pitch;
+        } else if (Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw - lastActivityYaw)) > 0.15F
+                || Math.abs(pitch - lastActivityPitch) > 0.15F) {
+            markActivity();
+        }
+
+        while (ModKeyBindings.IMMERSIVE.consumeClick()) {
+            if (mc.screen instanceof com.musicmod.client.gui.ImmersiveScreen) {
+                mc.setScreen(null);
+            } else if (mc.screen == null) {
+                mc.setScreen(new com.musicmod.client.gui.ImmersiveScreen());
+            }
+        }
+
+        // 挂机 2 分钟且有歌在播时自动进入沉浸模式；任何界面打开时都不自动打断。
+        if (MusicModConfig.isImmersiveAutoEnabled()
+                && mc.screen == null
+                && ClientMusicManager.getInstance().isPlaying()
+                && now - lastActivityMs >= 120_000L) {
+            lastActivityMs = now;
+            mc.setScreen(new com.musicmod.client.gui.ImmersiveScreen());
+        }
+
         if (++smtcTickCounter >= 20) {
             smtcTickCounter = 0;
             SmtcController.tick();
@@ -77,18 +171,6 @@ public class ClientEventHandler {
         boolean underwater = com.musicmod.config.MusicModConfig.isUnderwaterSoundEnabled()
                 && mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);
         ClientMusicManager.getInstance().getAudioEngine().setUnderwater(underwater);
-        boolean netherOrEnd = mc.player.level().dimension() == net.minecraft.world.level.Level.NETHER
-                || mc.player.level().dimension() == net.minecraft.world.level.Level.END;
-        boolean cave = !netherOrEnd
-                && com.musicmod.config.MusicModConfig.isCaveEchoEnabled()
-                && mc.player.getY() < 62.0D
-                && !mc.player.level().canSeeSky(mc.player.blockPosition())
-                && mc.player.level().getBrightness(net.minecraft.world.level.LightLayer.SKY,
-                        mc.player.blockPosition()) <= 0;
-        boolean dimensionEcho = netherOrEnd
-                && com.musicmod.config.MusicModConfig.isNetherEndEchoEnabled();
-        ClientMusicManager.getInstance().getAudioEngine().setCaveEcho(cave);
-        ClientMusicManager.getInstance().getAudioEngine().setDimensionEcho(dimensionEcho);
         // 单人游戏打开任意 GUI 时集成服务器会暂停，音乐服务端 tick 也停止；
         // 这里在客户端 tick 中补 tick，保证歌曲播完后仍会自动下一首。
         if (mc.isPaused() && mc.getSingleplayerServer() != null) {
@@ -174,7 +256,22 @@ public class ClientEventHandler {
      * 模式由配置决定：LYRICS=当前歌词行（无歌词回退歌名），SONG_NAME=歌名，OFF=不显示。
      */
     @SubscribeEvent
+    public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        if (Minecraft.getInstance().screen instanceof com.musicmod.client.gui.ImmersiveScreen immersive) {
+            com.musicmod.client.gui.ImmersiveScreen.CameraFrame frame = immersive.cameraFrame();
+            try {
+                if (CAMERA_SET_POSITION != null) CAMERA_SET_POSITION.invoke(event.getCamera(), frame.position());
+            } catch (Throwable ignored) {
+            }
+            event.setYaw(frame.yaw());
+            event.setPitch(frame.pitch());
+            event.setRoll(frame.roll());
+        }
+    }
+
+    @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
+        if (Minecraft.getInstance().screen instanceof com.musicmod.client.gui.ImmersiveScreen) return;
         ClientMusicManager manager = ClientMusicManager.getInstance();
         if (!manager.isPlaying()) return;
 

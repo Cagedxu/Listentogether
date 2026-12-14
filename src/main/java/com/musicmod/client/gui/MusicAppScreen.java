@@ -100,9 +100,8 @@ public class MusicAppScreen extends Screen {
     private Button queueShowPlayedBtn, themeBtn, pauseSingleplayerBtn, transferLimitBtn;
     private Button worldLyricsBtn;
     private Button worldLyricsFollowBtn;
-    private Button caveEchoBtn;
-    private Button netherEndEchoBtn;
     private Button underwaterBtn;
+    private Button immersiveAutoBtn;
     private Button openSongsDirBtn, openCacheDirBtn, uploadBtn;
     private Button lyricsAlignBtn, emptyServerBtn;
     private Button hudTransPosBtn, detailTransPosBtn, barTransPosBtn;
@@ -536,19 +535,6 @@ public class MusicAppScreen extends Screen {
         }).bounds(btnX, LIST_TOP + 582, btnW, 20).build();
         this.addRenderableWidget(underwaterBtn);
 
-        caveEchoBtn = Button.builder(caveEchoBtnText(), btn -> {
-            MusicModConfig.setCaveEchoEnabled(!MusicModConfig.isCaveEchoEnabled());
-            MusicModConfig.saveClientConfig();
-            btn.setMessage(caveEchoBtnText());
-        }).bounds(btnX, LIST_TOP + 608, btnW, 20).build();
-        this.addRenderableWidget(caveEchoBtn);
-
-        netherEndEchoBtn = Button.builder(netherEndEchoBtnText(), btn -> {
-            MusicModConfig.setNetherEndEchoEnabled(!MusicModConfig.isNetherEndEchoEnabled());
-            MusicModConfig.saveClientConfig();
-            btn.setMessage(netherEndEchoBtnText());
-        }).bounds(btnX, LIST_TOP + 634, btnW, 20).build();
-        this.addRenderableWidget(netherEndEchoBtn);
 
 
         if (singleplayer) {
@@ -997,9 +983,8 @@ public class MusicAppScreen extends Screen {
         if (transferLimitBtn != null) transferLimitBtn.visible = showSettings && !singleplayer;
         if (worldLyricsBtn != null) worldLyricsBtn.visible = showSettings;
         if (worldLyricsFollowBtn != null) worldLyricsFollowBtn.visible = showSettings;
-        if (caveEchoBtn != null) caveEchoBtn.visible = showSettings;
-        if (netherEndEchoBtn != null) netherEndEchoBtn.visible = showSettings;
         if (underwaterBtn != null) underwaterBtn.visible = showSettings;
+        if (immersiveAutoBtn != null) immersiveAutoBtn.visible = showSettings;
         if (songsDirBox != null) songsDirBox.visible = showSettings;
         if (applyDirBtn != null) applyDirBtn.visible = showSettings;
         if (openSongsDirBtn != null) openSongsDirBtn.visible = showSettings;
@@ -1738,23 +1723,19 @@ public class MusicAppScreen extends Screen {
         return Component.literal(Theme.tr(MusicModConfig.isWorldLyricsFollowEnabled() ? "开启" : "关闭"));
     }
 
-    private Component caveEchoBtnText() {
-        return Component.literal(Theme.tr(MusicModConfig.isCaveEchoEnabled() ? "开启" : "关闭"));
-    }
-
-    private Component netherEndEchoBtnText() {
-        return Component.literal(Theme.tr(MusicModConfig.isNetherEndEchoEnabled() ? "开启" : "关闭"));
-    }
-
     private Component underwaterBtnText() {
         return Component.literal(Theme.tr(MusicModConfig.isUnderwaterSoundEnabled() ? "开启" : "关闭"));
+    }
+
+    private Component immersiveAutoBtnText() {
+        return Component.literal(Theme.tr(MusicModConfig.isImmersiveAutoEnabled() ? "开启" : "关闭"));
     }
 
 
 
     private int settingsContentH() {
-        if (singleplayer) return 508;
-        return 520;
+        if (singleplayer) return 492;
+        return 516;
     }
 
     /** 将设置控件定位到滚动后的位置，并按可见性设置 visible */
@@ -1801,19 +1782,17 @@ public class MusicAppScreen extends Screen {
             positionSetting(worldLyricsBtn, 316, show, visibleH);
             positionSetting(worldLyricsFollowBtn, 342, show, visibleH);
             positionSetting(underwaterBtn, 368, show, visibleH);
-            positionSetting(caveEchoBtn, 394, show, visibleH);
-            positionSetting(netherEndEchoBtn, 420, show, visibleH);
-            positionSetting(songsDirBox, 460, show, visibleH);
-            positionSetting(applyDirBtn, 484, show, visibleH);
-            positionSetting(openSongsDirBtn, 484, show, visibleH);
+            positionSetting(immersiveAutoBtn, 394, show, visibleH);
+            positionSetting(songsDirBox, 420, show, visibleH);
+            positionSetting(applyDirBtn, 444, show, visibleH);
+            positionSetting(openSongsDirBtn, 444, show, visibleH);
         } else {
             positionSetting(openCacheDirBtn, 290, show, visibleH);
             positionSetting(emptyServerBtn, 340, show, visibleH);
             positionSetting(worldLyricsBtn, 390, show, visibleH);
             positionSetting(worldLyricsFollowBtn, 416, show, visibleH);
             positionSetting(underwaterBtn, 442, show, visibleH);
-            positionSetting(caveEchoBtn, 468, show, visibleH);
-            positionSetting(netherEndEchoBtn, 494, show, visibleH);
+            positionSetting(immersiveAutoBtn, 468, show, visibleH);
             // 上传按钮固定右上角，避免窗口变矮后滚出可视区域
             if (uploadBtn != null) {
                 int upW = Math.min(100, Math.max(72, w / 5));
@@ -1844,15 +1823,13 @@ public class MusicAppScreen extends Screen {
                 drawSettingLabel(g, font, Theme.tr("§73D 世界歌词"), x, 322);
                 drawSettingLabel(g, font, Theme.tr("§73D 歌词跟随屏幕"), x, 348);
                 drawSettingLabel(g, font, Theme.tr("§7水下音效"), x, 374);
-                drawSettingLabel(g, font, Theme.tr("§7矿洞回音"), x, 400);
-                drawSettingLabel(g, font, Theme.tr("§7下界/末地回音"), x, 426);
-                drawSettingLabel(g, font, Theme.tr("§7歌曲目录 （单人游戏）"), x, 446);
+                drawSettingLabel(g, font, Theme.tr("§7挂机自动沉浸"), x, 400);
+                drawSettingLabel(g, font, Theme.tr("§7歌曲目录 （单人游戏）"), x, 426);
             } else {
                 drawSettingLabel(g, font, Theme.tr("§73D 世界歌词"), x, 396);
                 drawSettingLabel(g, font, Theme.tr("§73D 歌词跟随屏幕"), x, 422);
                 drawSettingLabel(g, font, Theme.tr("§7水下音效"), x, 448);
-                drawSettingLabel(g, font, Theme.tr("§7矿洞回音"), x, 474);
-                drawSettingLabel(g, font, Theme.tr("§7下界/末地回音"), x, 500);
+                drawSettingLabel(g, font, Theme.tr("§7挂机自动沉浸"), x, 474);
             }
             // 多人模式：服务器配置提示固定在右下角（不随滚动）
             if (!singleplayer) {

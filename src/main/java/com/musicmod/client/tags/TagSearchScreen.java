@@ -38,6 +38,8 @@ public class TagSearchScreen extends Screen {
     private boolean busy = false;
     private int selected = -1;
     private int scrollOffset;
+    private int searchGeneration;
+    private boolean searching;
 
     public TagSearchScreen(Screen parent, Mode mode, String query, Consumer<TagCandidate> onPick) {
         super(Component.literal(Lang.tr("搜索歌曲标签")));
@@ -70,38 +72,91 @@ public class TagSearchScreen extends Screen {
     }
 
     private void search() {
-        if (busy) return;
         String q = queryBox.getValue().trim();
         if (q.isEmpty()) {
             status = Lang.tr("请输入搜索内容");
             return;
         }
+        final int generation = ++searchGeneration;
         busy = true;
+        searching = true;
         status = Lang.tr("搜索中...");
         clearThumbs();
         results.clear();
         selected = -1;
         scrollOffset = 0;
         applyBtn.active = false;
-        OnlineTagService.search(q).thenCompose(list -> {
-            if (list.isEmpty()) return java.util.concurrent.CompletableFuture.completedFuture(list);
-            java.util.concurrent.CompletableFuture<?>[] futures = list.stream().limit(24)
-                    .map(OnlineTagService::enrich)
-                    .toArray(java.util.concurrent.CompletableFuture[]::new);
-            return java.util.concurrent.CompletableFuture.allOf(futures).thenApply(v -> list);
-        }).thenAccept(list -> Minecraft.getInstance().execute(() -> {
+
+        OnlineTagService.searchStreaming(q, batch -> Minecraft.getInstance().execute(() -> {
+            if (generation != searchGeneration || Minecraft.getInstance().screen != this) return;
+            boolean added = false;
+            for (TagCandidate candidate : batch) {
+                if (candidate == null || alreadyHas(candidate)) continue;
+                int index = results.size();
+                results.add(candidate);
+                thumbs.add(null);
+                thumbSizes.add(new int[]{64, 64});
+                enrichOne(candidate, index, generation);
+                added = true;
+            }
+            if (added) {
+                loadThumbs();
+                if (selected < 0) select(0);
+                status = Lang.tr("找到 ") + results.size() + Lang.tr(" 个结果") + (searching ? Lang.tr("（搜索中…）") : "");
+            }
+        })).whenComplete((unused, error) -> Minecraft.getInstance().execute(() -> {
+            if (generation != searchGeneration) return;
             busy = false;
-            results.addAll(list);
-            status = list.isEmpty() ? Lang.tr("没有找到结果") : Lang.tr("找到 ") + list.size() + Lang.tr(" 个结果");
-            if (!list.isEmpty()) select(0);
-            loadThumbs();
-        })).exceptionally(t -> {
-            Minecraft.getInstance().execute(() -> {
-                busy = false;
+            searching = false;
+            if (error != null && results.isEmpty()) {
                 status = Lang.tr("搜索失败");
-            });
-            return null;
-        });
+            } else if (results.isEmpty()) {
+                status = Lang.tr("没有找到结果");
+            } else {
+                status = Lang.tr("找到 ") + results.size() + Lang.tr(" 个结果");
+            }
+        }));
+    }
+
+    private boolean alreadyHas(TagCandidate candidate) {
+        for (TagCandidate existing : results) {
+            if (existing.source.equals(candidate.source) && existing.id.equals(candidate.id)) return true;
+        }
+        return false;
+    }
+
+    private void enrichOne(TagCandidate candidate, int index, int generation) {
+        OnlineTagService.enrich(candidate).thenAccept(done -> Minecraft.getInstance().execute(() -> {
+            if (generation != searchGeneration || index < 0 || index >= results.size()) return;
+            if (results.get(index) != done) return;
+            refreshThumb(index);
+        }));
+    }
+
+    private void refreshThumb(int index) {
+        if (index < 0 || index >= results.size()) return;
+        if (index < thumbs.size()) {
+            ResourceLocation old = thumbs.get(index);
+            if (old != null) Minecraft.getInstance().getTextureManager().release(old);
+        }
+        TagCandidate c = results.get(index);
+        ResourceLocation id = null;
+        int tw = 64, th = 64;
+        if (c.cover != null && c.cover.length > 0) {
+            try {
+                NativeImage img = NativeImage.read(new ByteArrayInputStream(c.cover));
+                tw = img.getWidth();
+                th = img.getHeight();
+                DynamicTexture tex = new DynamicTexture(img);
+                tex.setFilter(true, false);
+                id = new ResourceLocation("musicmod", "tag_search_" + index);
+                Minecraft.getInstance().getTextureManager().register(id, tex);
+            } catch (Throwable ignored) {
+                id = null;
+            }
+        }
+        if (index >= thumbs.size()) thumbs.add(id); else thumbs.set(index, id);
+        if (index >= thumbSizes.size()) thumbSizes.add(new int[]{tw, th}); else thumbSizes.set(index, new int[]{tw, th});
     }
 
     private void loadThumbs() {

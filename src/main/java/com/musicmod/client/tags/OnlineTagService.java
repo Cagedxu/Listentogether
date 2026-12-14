@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /** 双源在线标签搜索：网易云优先，MusicBrainz + LRCLIB 回退。 */
 public final class OnlineTagService {
@@ -27,6 +28,35 @@ public final class OnlineTagService {
             .build();
 
     private OnlineTagService() {}
+
+    /**
+     * 逐源返回搜索结果：哪个源先回来就先显示，不再等四个源全部完成。
+     * 回调在后台线程执行，调用方需要自行切回客户端线程。
+     */
+    public static CompletableFuture<Void> searchStreaming(String query, Consumer<List<TagCandidate>> onBatch) {
+        CompletableFuture<?>[] futures = new CompletableFuture<?>[]{
+                CompletableFuture.supplyAsync(() -> safe(() -> searchNetEase(query)))
+                        .thenAccept(list -> acceptBatch(query, list, onBatch)),
+                CompletableFuture.supplyAsync(() -> safe(() -> searchQQ(query)))
+                        .thenAccept(list -> acceptBatch(query, list, onBatch)),
+                CompletableFuture.supplyAsync(() -> safe(() -> searchKugou(query)))
+                        .thenAccept(list -> acceptBatch(query, list, onBatch)),
+                CompletableFuture.supplyAsync(() -> safe(() -> searchMusicBrainz(query)))
+                        .thenAccept(list -> acceptBatch(query, list, onBatch))
+        };
+        return CompletableFuture.allOf(futures);
+    }
+
+    private static void acceptBatch(String query, List<TagCandidate> list, Consumer<List<TagCandidate>> onBatch) {
+        if (list == null || list.isEmpty()) return;
+        List<TagCandidate> copy = new ArrayList<>(list);
+        copy.sort((a, b) -> Integer.compare(relevanceScore(b, query), relevanceScore(a, query)));
+        onBatch.accept(copy);
+    }
+
+    public static int relevance(String query, TagCandidate c) {
+        return relevanceScore(c, query);
+    }
 
     public static CompletableFuture<List<TagCandidate>> search(String query) {
         CompletableFuture<List<TagCandidate>> ne = CompletableFuture.supplyAsync(() -> safe(() -> searchNetEase(query)));

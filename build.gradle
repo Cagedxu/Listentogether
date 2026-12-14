@@ -8,7 +8,11 @@ version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = 'Listentogether'
+    archivesName = "Listentogether-${mod_version}-forge"
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    archiveVersion.set('')
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -123,6 +127,7 @@ tasks.register('generateMergedServices') {
 }
 
 tasks.named('processResources', ProcessResources).configure {
+    filteringCharset = 'UTF-8'
     var replaceProperties = [
             minecraft_version   : minecraft_version, minecraft_version_range: minecraft_version_range,
             forge_version       : forge_version, forge_version_range: forge_version_range,
@@ -173,7 +178,7 @@ tasks.named('jar', Jar).configure {
                 'Specification-Vendor'    : mod_authors,
                 'Specification-Version'   : '1',
                 'Implementation-Title'    : project.name,
-                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Version'  : mod_version,
                 'Implementation-Vendor'   : mod_authors,
                 'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])

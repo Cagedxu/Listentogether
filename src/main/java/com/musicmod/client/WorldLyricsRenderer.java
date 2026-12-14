@@ -146,7 +146,8 @@ public final class WorldLyricsRenderer {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.options.hideGui) {
+        if (mc.player == null || mc.level == null || mc.options.hideGui
+                || mc.screen instanceof com.musicmod.client.gui.ImmersiveScreen) {
             return;
         }
 

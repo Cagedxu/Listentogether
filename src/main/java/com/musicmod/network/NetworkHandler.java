@@ -81,6 +81,12 @@ public class NetworkHandler {
                 .consumerMainThread(S2CPlayCountsPacket::handle)
                 .add();
 
+        CHANNEL.messageBuilder(S2CPlaybackSyncPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(S2CPlaybackSyncPacket::encode)
+                .decoder(S2CPlaybackSyncPacket::new)
+                .consumerMainThread(S2CPlaybackSyncPacket::handle)
+                .add();
+
         CHANNEL.messageBuilder(S2CPlayModePacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(S2CPlayModePacket::encode)
                 .decoder(S2CPlayModePacket::new)

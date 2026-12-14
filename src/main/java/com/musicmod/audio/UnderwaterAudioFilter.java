@@ -1,97 +1,68 @@
 package com.musicmod.audio;
 
 /**
- * 播放线程内的水下音效 DSP：低通 + 轻微短混响。
- * 只处理 16bit 小端 PCM；不支持时自动旁路。
+ * 水下音效：1200Hz 低通 + 短混响。
+ *
+ * 目标不是做成“闷罐头”，而是：
+ * - 1200Hz 二阶巴特沃斯低通，保留人声主体，只压掉空气感和齿音；
+ * - 15ms 预延迟 + 约 0.45s 的短混响，湿声只占约 22%，有空间感但不拖；
+ * - 混响返回先做 180Hz 高通，避免低频堆积成“糊”；
+ * - 25ms 过渡，入水/出水尽量干脆，不爆音；
+ * - 1.3 倍补偿 + 软限幅，响度接近岸上。
+ *
+ * 只处理 16bit 小端 PCM；其他格式自动旁路。
  */
 final class UnderwaterAudioFilter {
-    private static final float CUTOFF_HZ = 600.0F;
-    private static final float Q = 0.707F;
-    private static final float RAMP_SECONDS = 0.03F;
-    private static final float UNDERWATER_GAIN = 1.55F;
-    private static final float CAVE_GAIN = 1.30F;
+    private static final float CUTOFF_HZ = 1200.0F;
+    private static final float Q = 0.70710678F;
+    private static final float RAMP_SECONDS = 0.025F;
+    private static final float MAKEUP_GAIN = 1.30F;
+    private static final float WET_LEVEL = 0.22F;
+    private static final float REVERB_RETURN = 0.55F;
+    private static final float REVERB_HP_HZ = 180.0F;
 
     private boolean enabled;
     private int channels;
     private float sampleRate;
     private volatile boolean target;
-    private volatile boolean caveTarget;
-    private volatile boolean dimensionTarget;
-    private float current;
-    private float caveCurrent;
-    private float dimensionCurrent;
+    private float mix;
 
-    private final Biquad[][] filters = new Biquad[2][2];
-    private float[] delayLeft = new float[0];
-    private float[] delayRight = new float[0];
-    private int delayPosLeft;
-    private int delayPosRight;
-    private float[] caveDelayLeft = new float[0];
-    private float[] caveDelayRight = new float[0];
-    private int cavePosLeft;
-    private int cavePosRight;
+    private final Biquad[] lowPass = new Biquad[2];
+    private final Reverb[] reverbs = new Reverb[2];
+    private final float[] hpState = new float[2];
 
     UnderwaterAudioFilter() {
-        for (int c = 0; c < filters.length; c++) {
-            filters[c][0] = new Biquad();
-            filters[c][1] = new Biquad();
-        }
+        lowPass[0] = new Biquad();
+        lowPass[1] = new Biquad();
     }
 
     synchronized void configure(float sampleRate, int channels, int sampleSizeBits, boolean bigEndian) {
         this.enabled = sampleSizeBits == 16 && channels >= 1 && channels <= 2 && !bigEndian;
         this.sampleRate = sampleRate;
         this.channels = channels;
-        this.current = 0.0F;
-        this.caveCurrent = 0.0F;
-        this.dimensionCurrent = 0.0F;
-        for (Biquad[] pair : filters) {
-            for (Biquad b : pair) b.reset();
+        this.mix = 0.0F;
+        for (Biquad filter : lowPass) {
+            filter.reset();
+            filter.setLowPass(sampleRate, CUTOFF_HZ, Q);
         }
-        for (Biquad[] pair : filters) {
-            for (Biquad b : pair) b.setLowPass(sampleRate, CUTOFF_HZ, Q);
-        }
-        int left = Math.max(1, (int) (sampleRate * 0.075F));
-        int right = Math.max(1, (int) (sampleRate * 0.105F));
-        delayLeft = new float[left];
-        delayRight = new float[right];
-        delayPosLeft = 0;
-        delayPosRight = 0;
-        int caveL = Math.max(1, (int) (sampleRate * 0.28F));
-        int caveR = Math.max(1, (int) (sampleRate * 0.39F));
-        caveDelayLeft = new float[caveL];
-        caveDelayRight = new float[caveR];
-        cavePosLeft = 0;
-        cavePosRight = 0;
+        reverbs[0] = enabled ? new Reverb(sampleRate, false) : null;
+        reverbs[1] = enabled ? new Reverb(sampleRate, true) : null;
+        hpState[0] = 0.0F;
+        hpState[1] = 0.0F;
     }
 
     void setUnderwater(boolean underwater) {
         this.target = underwater;
     }
 
-    void setCaveEcho(boolean cave) {
-        this.caveTarget = cave;
-    }
-
-    void setDimensionEcho(boolean echo) {
-        this.dimensionTarget = echo;
-    }
-
     synchronized void reset() {
-        current = 0.0F;
-        caveCurrent = 0.0F;
-        dimensionCurrent = 0.0F;
-        for (Biquad[] pair : filters) {
-            for (Biquad b : pair) b.reset();
+        mix = 0.0F;
+        for (Biquad filter : lowPass) filter.reset();
+        for (Reverb reverb : reverbs) {
+            if (reverb != null) reverb.reset();
         }
-        java.util.Arrays.fill(delayLeft, 0.0F);
-        java.util.Arrays.fill(delayRight, 0.0F);
-        java.util.Arrays.fill(caveDelayLeft, 0.0F);
-        java.util.Arrays.fill(caveDelayRight, 0.0F);
-        delayPosLeft = 0;
-        delayPosRight = 0;
-        cavePosLeft = 0;
-        cavePosRight = 0;
+        hpState[0] = 0.0F;
+        hpState[1] = 0.0F;
     }
 
     synchronized void process(byte[] pcm, int offset, int length) {
@@ -99,69 +70,41 @@ final class UnderwaterAudioFilter {
         int frameSize = channels * 2;
         int end = offset + (length - length % frameSize);
         if (end <= offset) return;
-        if (!target && !caveTarget && !dimensionTarget && current < 0.0005F
-                && caveCurrent < 0.0005F && dimensionCurrent < 0.0005F) {
-            current = 0.0F;
-            caveCurrent = 0.0F;
-            dimensionCurrent = 0.0F;
+        if (!target && mix <= 0.0001F) {
+            if (mix != 0.0F) {
+                mix = 0.0F;
+                reset();
+            }
             return;
         }
 
         final float ramp = 1.0F / Math.max(1.0F, sampleRate * RAMP_SECONDS);
-        final float caveRamp = 1.0F / Math.max(1.0F, sampleRate * 0.35F);
+        final float hpCoef = 1.0F - (float) Math.exp(-2.0 * Math.PI * REVERB_HP_HZ / Math.max(1.0F, sampleRate));
         for (int i = offset; i < end; i += frameSize) {
-            current += (target ? 1.0F - current : -current) * ramp;
-            if (current < 0.0F) current = 0.0F;
-            if (current > 1.0F) current = 1.0F;
-            caveCurrent += (caveTarget ? 1.0F - caveCurrent : -caveCurrent) * caveRamp;
-            if (caveCurrent < 0.0F) caveCurrent = 0.0F;
-            if (caveCurrent > 1.0F) caveCurrent = 1.0F;
-            dimensionCurrent += (dimensionTarget ? 1.0F - dimensionCurrent : -dimensionCurrent) * caveRamp;
-            if (dimensionCurrent < 0.0F) dimensionCurrent = 0.0F;
-            if (dimensionCurrent > 1.0F) dimensionCurrent = 1.0F;
-            float echoMix = Math.max(caveCurrent, dimensionCurrent);
-            float wet = current;
+            mix += (target ? 1.0F - mix : -mix) * ramp;
+            if (mix < 0.0F) mix = 0.0F;
+            if (mix > 1.0F) mix = 1.0F;
 
             for (int ch = 0; ch < channels; ch++) {
                 int idx = i + ch * 2;
                 int lo = pcm[idx] & 0xFF;
                 int hi = pcm[idx + 1];
                 float dry = (short) ((hi << 8) | lo) / 32768.0F;
-                float filtered = filters[ch][0].process(filters[ch][1].process(dry));
-                float echoed = filtered;
-                if (ch == 0) {
-                    int pos = delayPosLeft;
-                    float delayed = delayLeft[pos];
-                    delayLeft[pos] = filtered + delayed * 0.32F;
-                    if (++delayPosLeft >= delayLeft.length) delayPosLeft = 0;
-                    echoed = filtered * 0.72F + delayed * 0.28F;
-                } else {
-                    int pos = delayPosRight;
-                    float delayed = delayRight[pos];
-                    delayRight[pos] = filtered + delayed * 0.34F;
-                    if (++delayPosRight >= delayRight.length) delayPosRight = 0;
-                    echoed = filtered * 0.72F + delayed * 0.28F;
+
+                float filtered = lowPass[ch].process(dry);
+                Reverb reverb = reverbs[ch];
+                float wet = 0.0F;
+                if (reverb != null) {
+                    float raw = reverb.process(filtered);
+                    // 混响返回做一阶高通，避免低频堆积发闷、发糊。
+                    hpState[ch] += (raw - hpState[ch]) * hpCoef;
+                    wet = raw - hpState[ch];
                 }
-                float out = dry + (echoed - dry) * wet;
-                if (echoMix > 0.0005F) {
-                    float caveOut;
-                    if (ch == 0) {
-                        int pos = cavePosLeft;
-                        float delayed = caveDelayLeft[pos];
-                        caveDelayLeft[pos] = out + delayed * 0.52F;
-                        if (++cavePosLeft >= caveDelayLeft.length) cavePosLeft = 0;
-                        caveOut = out * 0.56F + delayed * 0.44F;
-                    } else {
-                        int pos = cavePosRight;
-                        float delayed = caveDelayRight[pos];
-                        caveDelayRight[pos] = out + delayed * 0.50F;
-                        if (++cavePosRight >= caveDelayRight.length) cavePosRight = 0;
-                        caveOut = out * 0.56F + delayed * 0.44F;
-                    }
-                    out = out + (caveOut - out) * echoMix;
-                }
-                // 低通会明显削弱响度，这里补回一部分增益，避免水下听起来比岸上小很多。
-                out *= 1.0F + (UNDERWATER_GAIN - 1.0F) * wet + (CAVE_GAIN - 1.0F) * echoMix;
+
+                float processed = filtered * MAKEUP_GAIN + wet * REVERB_RETURN * WET_LEVEL * 4.0F;
+                processed = (float) Math.tanh(processed);
+                float out = dry + (processed - dry) * mix;
+
                 int s = (int) (out * 32767.0F);
                 if (s > 32767) s = 32767;
                 if (s < -32768) s = -32768;
@@ -171,34 +114,126 @@ final class UnderwaterAudioFilter {
         }
     }
 
+    /** 二阶巴特沃斯低通。 */
     private static final class Biquad {
         private float b0, b1, b2, a1, a2;
-        private float z1, z2;
+        private float x1, x2, y1, y2;
 
         void setLowPass(float fs, float cutoff, float q) {
             double w0 = 2.0 * Math.PI * cutoff / fs;
             double cos = Math.cos(w0);
-            double alpha = Math.sin(w0) / (2.0 * q);
+            double sin = Math.sin(w0);
+            double alpha = sin / (2.0 * q);
             double a0 = 1.0 + alpha;
             b0 = (float) ((1.0 - cos) * 0.5 / a0);
             b1 = (float) ((1.0 - cos) / a0);
             b2 = b0;
             a1 = (float) (-2.0 * cos / a0);
             a2 = (float) ((1.0 - alpha) / a0);
-            z1 = 0.0F;
-            z2 = 0.0F;
+            reset();
         }
 
         float process(float x) {
-            float y = b0 * x + z1;
-            z1 = b1 * x - a1 * y + z2;
-            z2 = b2 * x - a2 * y;
+            float y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+            x2 = x1;
+            x1 = x;
+            y2 = y1;
+            y1 = y;
             return y;
         }
 
         void reset() {
-            z1 = 0.0F;
-            z2 = 0.0F;
+            x1 = x2 = y1 = y2 = 0.0F;
+        }
+    }
+
+    /**
+     * 小型 Schroeder 混响：4 个阻尼梳状滤波 + 2 个全通。
+     * 左/右使用略有差异的延迟，得到自然宽度，而不是单声道重复。
+     */
+    private static final class Reverb {
+        private final float[][] combBuffers;
+        private final int[] combIndices;
+        private final int[] combLengths;
+        private final float[] combFilterState;
+        private final int combCount = 4;
+        private final float feedback = 0.72F;
+        private final float damping = 0.28F;
+
+        private final float[][] apBuffers;
+        private final int[] apIndices;
+        private final int[] apLengths;
+        private final float apFeedback = 0.5F;
+
+        private final float[] preDelay;
+        private int preDelayIndex;
+
+        Reverb(float sampleRate, boolean right) {
+            int base = right ? 1 : 0;
+            int[] combMs = right
+                    ? new int[]{31, 37, 41, 43}
+                    : new int[]{29, 31, 37, 41};
+            int[] apMs = right ? new int[]{5, 2} : new int[]{5, 2};
+
+            preDelay = new float[Math.max(1, (int) (sampleRate * 0.015F))];
+
+            combBuffers = new float[combCount][];
+            combIndices = new int[combCount];
+            combLengths = new int[combCount];
+            combFilterState = new float[combCount];
+            for (int i = 0; i < combCount; i++) {
+                int len = Math.max(1, (int) (sampleRate * (combMs[i] + base * 0.7F) / 1000.0F));
+                combLengths[i] = len;
+                combBuffers[i] = new float[len];
+            }
+
+            apBuffers = new float[apMs.length][];
+            apIndices = new int[apMs.length];
+            apLengths = new int[apMs.length];
+            for (int i = 0; i < apMs.length; i++) {
+                int len = Math.max(1, (int) (sampleRate * (apMs[i] + base * 0.4F) / 1000.0F));
+                apLengths[i] = len;
+                apBuffers[i] = new float[len];
+            }
+        }
+
+        float process(float input) {
+            preDelay[preDelayIndex] = input;
+            if (++preDelayIndex >= preDelay.length) preDelayIndex = 0;
+            float delayed = preDelay[preDelayIndex];
+
+            float sum = 0.0F;
+            for (int i = 0; i < combCount; i++) {
+                float[] buffer = combBuffers[i];
+                int index = combIndices[i];
+                float out = buffer[index];
+                combFilterState[i] = out * (1.0F - damping) + combFilterState[i] * damping;
+                buffer[index] = delayed + combFilterState[i] * feedback;
+                if (++combIndices[i] >= combLengths[i]) combIndices[i] = 0;
+                sum += out;
+            }
+            float value = sum * 0.25F;
+
+            for (int i = 0; i < apBuffers.length; i++) {
+                float[] buffer = apBuffers[i];
+                int index = apIndices[i];
+                float buffered = buffer[index];
+                float out = -value + buffered;
+                buffer[index] = value + buffered * apFeedback;
+                if (++apIndices[i] >= apLengths[i]) apIndices[i] = 0;
+                value = out;
+            }
+            return value;
+        }
+
+        void reset() {
+            for (float[] buffer : combBuffers) java.util.Arrays.fill(buffer, 0.0F);
+            for (float[] buffer : apBuffers) java.util.Arrays.fill(buffer, 0.0F);
+            java.util.Arrays.fill(preDelay, 0.0F);
+            java.util.Arrays.fill(combIndices, 0);
+            java.util.Arrays.fill(apIndices, 0);
+            java.util.Arrays.fill(combFilterState, 0.0F);
+            preDelayIndex = 0;
         }
     }
 }

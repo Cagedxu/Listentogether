@@ -38,6 +38,7 @@ public class AudioEngine {
     private volatile float volume = 1.0f; // 0.0 ~ 1.0
     private long bytesPerMs = (long) (TARGET_FORMAT.getFrameRate() * TARGET_FORMAT.getFrameSize() / 1000.0);
     private long startOffsetBytes = 0;
+    private int playFrameSize = 4;
     private long totalBytesWritten = 0;
     private String currentSongName = "";
     private long songDurationMs = -1;
@@ -304,6 +305,7 @@ public class AudioEngine {
 
         // 按实际播放格式计算 bytesPerMs（进度条/seek 依赖）
         bytesPerMs = (long) (playFormat.getFrameRate() * playFormat.getFrameSize() / 1000.0);
+        this.playFrameSize = playFormat.getFrameSize();
         this.startOffsetBytes = offsetMs * bytesPerMs;
 
         // 计算歌曲总时长（来自流的长度可能未知，返回-1）
@@ -319,7 +321,7 @@ public class AudioEngine {
             throw new LineUnavailableException("SourceDataLine not supported for format: " + playFormat);
         }
         line = (SourceDataLine) AudioSystem.getLine(info);
-        line.open(playFormat, 8192 * 4);
+        line.open(playFormat, 262144);
         underwaterFilter.configure(playFormat.getSampleRate(), playFormat.getChannels(),
                 playFormat.getSampleSizeInBits(), playFormat.isBigEndian());
         applyVolume();
@@ -337,7 +339,7 @@ public class AudioEngine {
     }
 
     private void playbackLoop() {
-        byte[] buffer = new byte[8192];
+        byte[] buffer = new byte[16384];
         try {
             int bytesRead;
             while (!stopRequested && playing) {
@@ -425,21 +427,12 @@ public class AudioEngine {
         underwaterFilter.setUnderwater(underwater);
     }
 
-    /** 矿洞回音：只影响本机播放。 */
-    public void setCaveEcho(boolean cave) {
-        underwaterFilter.setCaveEcho(cave);
-    }
-
-    /** 下界/末地回音：只影响本机播放。 */
-    public void setDimensionEcho(boolean echo) {
-        underwaterFilter.setDimensionEcho(echo);
-    }
-
     public void setPaused(boolean p) {
         if (line != null && playing) {
             if (p && !paused) {
                 paused = true;
                 line.stop();
+                line.flush();
             } else if (!p && paused) {
                 paused = false;
                 line.start();
@@ -477,6 +470,13 @@ public class AudioEngine {
      * 获取当前播放位置（毫秒）
      */
     public long getCurrentPositionMs() {
+        SourceDataLine currentLine = line;
+        if (currentLine != null) {
+            long playedFrames = currentLine.getLongFramePosition();
+            if (playedFrames > 0) {
+                return (startOffsetBytes + playedFrames * playFrameSize) / bytesPerMs;
+            }
+        }
         return (startOffsetBytes + totalBytesWritten) / bytesPerMs;
     }
 

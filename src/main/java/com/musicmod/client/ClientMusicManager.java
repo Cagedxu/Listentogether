@@ -45,7 +45,10 @@ public class ClientMusicManager {
     private String pendingSongName = "";
     private String pendingFileName = "";
     private String pendingMd5 = "";
+    private long pendingFileSize = 0;
     private long pendingOffsetMs = 0;
+    private volatile long ignoreSyncUntilMs = 0L;
+    private volatile long lastSyncCorrectionMs = 0L;
 
     // 文件接收状态
     private final Map<String, FileReceiveState> receiveStates = new ConcurrentHashMap<>();
@@ -162,7 +165,10 @@ public class ClientMusicManager {
         this.pendingSongName = songName;
         this.pendingFileName = fileName;
         this.pendingMd5 = md5;
+        this.pendingFileSize = fileSize;
         this.pendingOffsetMs = offsetMs;
+        // 刚开歌/刚切歌时本地进度尚未建立，先忽略 2 秒的同步纠偏。
+        this.ignoreSyncUntilMs = System.currentTimeMillis() + 2000L;
 
         // 设置回退时长：MP3/OGG/FLAC 经 SPI 转换后流长度未知，
         // 用服务器下发的标签时长保证进度条可用
@@ -217,6 +223,7 @@ public class ClientMusicManager {
         pendingSongName = "";
         pendingFileName = "";
         pendingMd5 = "";
+        pendingFileSize = 0;
         pendingOffsetMs = 0;
     }
 
@@ -225,6 +232,64 @@ public class ClientMusicManager {
      */
     public void onPauseToggle(boolean paused, long offsetMs) {
         audioEngine.setPaused(paused);
+    }
+
+    /**
+     * 服务器每 0.5 秒广播一次权威进度：只做轻度纠偏，避免每个包都重开音频。
+     * 下载/缓冲阶段只更新待播放偏移，不打断传输。
+     */
+    public void onPlaybackSync(String songName, long positionMs, boolean paused) {
+        if (songName == null || songName.isEmpty()) return;
+        if (!songName.equals(pendingSongName)) return;
+
+        if (audioEngine.isPaused() != paused) {
+            audioEngine.setPaused(paused);
+        }
+
+        if (isBuffering()) {
+            pendingOffsetMs = positionMs;
+            for (FileReceiveState state : receiveStates.values()) {
+                if (songName.equals(state.songName)) {
+                    state.latestServerElapsedMs = positionMs;
+                }
+            }
+            return;
+        }
+
+        String current = audioEngine.getCurrentSongName();
+        if (!songName.equals(current)) {
+            return;
+        }
+        if (paused) return;
+
+        // 注意：这里绝对不能再根据服务器进度重开音频。
+        // 客户端下载、解码和音频线本身有固定延迟，服务器进度永远领先一点；
+        // 一旦把它当“漂移”处理，就会每隔几秒重开一次音频，表现为持续卡顿。
+        // seek、加入服务器、切歌都由 S2CPlayPacket 带偏移重新开始，周期同步只负责暂停状态。
+        long local = audioEngine.getCurrentPositionMs();
+        long drift = positionMs - local;
+        if (Math.abs(drift) > 5000L) {
+            MusicMod.LOGGER.debug("Playback drift {}ms (ignored; seek uses S2CPlayPacket)", drift);
+        }
+    }
+
+    private File findCachedFileBySong(String songName) {
+        File dir = cacheDir;
+        if (dir == null || !dir.isDirectory()) return null;
+        String target = sanitizeCacheName(songName);
+        File[] files = dir.listFiles();
+        if (files == null) return null;
+        for (File f : files) {
+            if (f.isFile() && f.getName().equals(target)) return f;
+        }
+        // 源文件名可能带扩展名；优先找“歌名.扩展名”中歌名匹配的文件
+        for (File f : files) {
+            if (!f.isFile()) continue;
+            String n = f.getName();
+            int dot = n.lastIndexOf('.');
+            if (dot > 0 && n.substring(0, dot).equalsIgnoreCase(songName)) return f;
+        }
+        return null;
     }
 
     /**
@@ -273,7 +338,7 @@ public class ClientMusicManager {
             MusicMod.LOGGER.warn("Failed to write song chunk to cache file", e);
         }
         state.receivedChunks.incrementAndGet();
-        state.latestServerElapsedMs = serverElapsedMs;
+        state.latestServerElapsedMs = Math.max(state.latestServerElapsedMs, serverElapsedMs);
 
         // 预缓冲足够且尚未开始播放 → 立即开始边下边播。
         // M4A/MP4/AAC 需要随机访问，等下载完成后从文件播放。

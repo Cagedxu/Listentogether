@@ -36,6 +36,7 @@ public class MusicModConfig {
         public final ForgeConfigSpec.BooleanValue caveEcho;
         public final ForgeConfigSpec.BooleanValue netherEndEcho;
         public final ForgeConfigSpec.BooleanValue underwaterSound;
+        public final ForgeConfigSpec.BooleanValue immersiveAuto;
         public final ForgeConfigSpec.BooleanValue showHudNoteIcon;
         public final ForgeConfigSpec.BooleanValue queueShowPlayed;
         public final ForgeConfigSpec.BooleanValue pauseSingleplayer;
@@ -96,6 +97,9 @@ public class MusicModConfig {
             underwaterSound = builder
                     .comment("玩家在水下时是否对歌曲应用水下音效（默认 true，只影响本机）")
                     .define("underwaterSound", true);
+            immersiveAuto = builder
+                    .comment("挂机 2 分钟且有歌在播时自动进入沉浸模式（默认 false）")
+                    .define("immersiveAuto", false);
             showHudNoteIcon = builder
                     .comment("HUD 歌词左侧是否显示音符图标")
                     .define("showHudNoteIcon", true);
@@ -519,6 +523,19 @@ public class MusicModConfig {
     }
 
     /** 矿洞中播放歌曲时是否增加回音（默认 true） */
+    public static boolean isImmersiveAutoEnabled() {
+        try {
+            if (CLIENT_SPEC.isLoaded()) return CLIENT.immersiveAuto.get();
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    public static void setImmersiveAutoEnabled(boolean v) {
+        try {
+            if (CLIENT_SPEC.isLoaded()) CLIENT.immersiveAuto.set(v);
+        } catch (Throwable ignored) {}
+    }
+
     public static boolean isCaveEchoEnabled() {
         try {
             if (CLIENT_SPEC.isLoaded()) return CLIENT.caveEcho.get();

@@ -47,6 +47,7 @@ public class MusicServerManager {
     private long pausedAtMs = 0;               // 暂停时的播放位置（毫秒）
     private long pendingSeekMs = -1;
     private long pendingSeekAtMs = 0;
+    private int playbackSyncCounter = 0;
     private long totalPausedDuration = 0;      // 累计暂停时长（毫秒）
 
     // 播放队列
@@ -192,6 +193,7 @@ public class MusicServerManager {
         playStartTime = System.currentTimeMillis();
         totalPausedDuration = 0;
         pausedAtMs = 0;
+        playbackSyncCounter = 0;
 
         // 更新队列位置（队列为空或不包含当前歌曲时，自动将整个歌曲库作为播放队列）
         boolean rebuiltQueue = false;
@@ -277,6 +279,7 @@ public class MusicServerManager {
         playStartTime = 0;
         totalPausedDuration = 0;
         pausedAtMs = 0;
+        playbackSyncCounter = 0;
 
         NetworkHandler.sendToAllPlayers(new S2CStopPacket());
         broadcastMessage(Lang.tr("§6♪ §7播放已停止"));
@@ -420,6 +423,12 @@ public class MusicServerManager {
             pendingSeekMs = -1;
             pendingSeekAtMs = 0L;
             applySeek(seekMs);
+        }
+        // 每 0.5 秒向所有客户端广播权威进度，修正下载/缓冲/音频时钟造成的漂移。
+        if (++playbackSyncCounter >= 10) {
+            playbackSyncCounter = 0;
+            NetworkHandler.sendToAllPlayers(new S2CPlaybackSyncPacket(
+                    currentSong, getElapsedMs(), paused));
         }
         if (paused) return;
         SongTags tags = musicLibrary.getTags(currentSong);
@@ -1059,8 +1068,16 @@ public class MusicServerManager {
         }
         if (playing) {
             long offsetMs = getElapsedMs();
-            NetworkHandler.sendToPlayer(new S2CPlayPacket(
-                    currentSong, currentFileName, currentMd5, currentFileSize, offsetMs), player);
+            SongTags joinTags = musicLibrary == null ? null : musicLibrary.getTags(currentSong);
+            long joinDuration = joinTags == null ? 0L : joinTags.durationMs;
+            // 剩余不足 3 秒时不再让新玩家下载/追赶当前歌，直接等下一首，
+            // 否则刚缓冲完服务器就切歌，新玩家会误以为进度落后。
+            boolean tooLate = !paused && joinDuration > 0
+                    && offsetMs >= joinDuration - 3000L;
+            if (!tooLate) {
+                NetworkHandler.sendToPlayer(new S2CPlayPacket(
+                        currentSong, currentFileName, currentMd5, currentFileSize, offsetMs), player);
+            }
             // 0.25.2：音乐处于手动暂停状态（非无人暂停）时，新玩家同步暂停而非开始播放
             if (paused) {
                 NetworkHandler.sendToPlayer(new S2CPausePacket(true, pausedAtMs), player);
