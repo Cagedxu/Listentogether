@@ -1,6 +1,6 @@
 # 一起听 — Fabric 26.3
 
-这是「一起听」的 Fabric 26.3 移植版，对应 Forge 1.20.1 的 1.3.3。
+「一起听」的 Fabric 26.3 移植版，对应 Forge 1.20.1 的 1.3.3。包含主题界面、播放队列、歌单、联网标签编辑、歌曲删除、3D 世界歌词、沉浸模式、SMTC / 音量键、播放模式持久化、水下音效与矿洞回音等功能。
 
 ## 环境
 
@@ -11,7 +11,7 @@
 
 ## 构建
 
-在 `fabric-26.3` 目录执行：
+在 `fabric-26.3` 目录执行（该工程自带 Gradle 9.8.2 Wrapper）：
 
 ```bash
 ./gradlew build
@@ -27,6 +27,10 @@ build/libs/Listentogether-1.3.3-fabric.jar
 
 ## 说明
 
-- 界面、3D 歌词、队列、标签编辑、SMTC/音量键、播放模式持久化等功能已移植。
+- 界面、队列、标签编辑、3D 歌词、沉浸模式、SMTC / 音量键、播放模式持久化、环境音效和播放统计等功能均已移植。
 - SMTC 仅在 Windows 启用。
-- 本版本已完成针对 Fabric 26.3 API 的编译与打包。
+- 已完成 Fabric 26.3 API 适配、编译与打包；由于 26.3 客户端渲染/输入 API 变化较大，完整游戏内回归验证仍待补充。
+
+## 许可证
+
+模组自身代码为 GPL-3.0-only；内置音频库与其他第三方组件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 `LICENSES/`。
