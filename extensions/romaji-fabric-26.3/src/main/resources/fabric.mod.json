@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "listentogether_romaji",
+  "version": "1.0.0",
+  "name": "一起听罗马音拓展",
+  "description": "为「一起听」提供离线日语分词与汉字读音，将日语歌词转换为罗马音。",
+  "authors": ["deepseekharness", "joycode"],
+  "license": "GPL-3.0-only",
+  "environment": "client",
+  "entrypoints": { "client": ["com.musicmod.romaji.RomajiExtension"] },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "musicmod": ">=1.3.4"
+  }
+}

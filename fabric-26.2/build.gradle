@@ -1,0 +1,84 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = "Listentogether-${project.mod_version}-fabric-${project.minecraft_version}"
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    archiveVersion.set('')
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases/'
+    }
+}
+
+configurations {
+    jaadLib
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    compileOnly "com.terraformersmc:modmenu:20.0.4"
+
+    implementation("com.googlecode.soundlibs:tritonus-share:0.3.7.4") { exclude group: 'junit', module: 'junit' }
+    implementation("com.googlecode.soundlibs:mp3spi:1.9.5.4") { exclude group: 'junit', module: 'junit' }
+    implementation("com.googlecode.soundlibs:vorbisspi:1.0.3.3") { exclude group: 'junit', module: 'junit' }
+    implementation("org.jflac:jflac-codec:1.5.2") { exclude group: 'junit', module: 'junit' }
+    implementation("com.tianscar.javasound:jaad:0.9.4")
+    implementation("net.jthink:jaudiotagger:3.0.1")
+    jaadLib("com.tianscar.javasound:jaad:0.9.4")
+
+    implementation("net.java.dev.jna:jna:5.13.0")
+    implementation("net.java.dev.jna:jna-platform:5.13.0")
+
+    include("com.googlecode.soundlibs:tritonus-share:0.3.7.4")
+    include("com.googlecode.soundlibs:mp3spi:1.9.5.4")
+    include("com.googlecode.soundlibs:vorbisspi:1.0.3.3")
+    include("com.googlecode.soundlibs:jlayer:1.0.1.4")
+    include("com.googlecode.soundlibs:jorbis:0.0.17.4")
+    include("org.jflac:jflac-codec:1.5.2")
+    include("net.jthink:jaudiotagger:3.0.1")
+    include("net.java.dev.jna:jna:5.13.0")
+    include("net.java.dev.jna:jna-platform:5.13.0")
+}
+
+processResources {
+    inputs.property "version", project.version
+    filteringCharset = 'UTF-8'
+}
+
+tasks.named('jar', Jar).configure {
+    from('LICENSE')
+    from('THIRD_PARTY_NOTICES.md')
+    from('LICENSES') {
+        into 'META-INF/licenses'
+    }
+    from({ configurations.jaadLib.files.collect { zipTree(it) } }) {
+        exclude 'META-INF/services/**'
+        exclude 'META-INF/MANIFEST.MF'
+        exclude 'net/sourceforge/jaad/spi/javasound/**'
+    }
+}

@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | 基准 | Forge | 1.20.1 | 可用；当前功能基准 |
 | 移植 | Fabric | 1.20.1 | 可用；已同步 Forge 1.3.4 主要功能 |
+| 移植 | Fabric | 26.2 | 已完成编译、打包并发布；启动/鼠标兼容问题已修复，完整回归验证待补充 |
 | 移植 | Fabric | 26.3 | 已完成编译与打包；运行时回归验证待补充 |
 | 计划 | Fabric | 1.21.1 | **已暂停**（用户要求先不做） |
 | 计划 | NeoForge | 1.21.1 | **已暂停**（用户要求先不做） |
@@ -20,17 +21,26 @@ fabric-1.20.1/               # Fabric 1.20.1 独立构建
   src/main/java/com/musicmod/compat/   # Fabric 兼容层
   src/main/java/com/musicmod/network/  # Fabric 通信层
 fabric-1.21.1/               # Fabric 1.21.1（已暂停）
+fabric-26.2/                 # Fabric 26.2 独立构建（Loom 1.17.21 / Gradle 9.5.1）
+  src/main/java/com/musicmod/compat/   # 26.2 兼容层与 26.3 共用结构
+  src/main/java/com/musicmod/network/  # 26.2 Payload 通信
 fabric-26.3/                 # Fabric 26.3 独立构建
   src/main/java/com/musicmod/compat/   # 26.3 兼容层
   src/main/java/com/musicmod/network/  # 26.3 Payload 通信
+extensions/                  # 罗马音可选扩展（各版本独立构建）
+  romaji-forge-1.20.1/
+  romaji-fabric-1.20.1/
+  romaji-fabric-26.2/
+  romaji-fabric-26.3/
 ```
 
-罗马音与其他可选拓展为独立工程，不放在本仓库主分支中。
+罗马音与其他可选拓展集中在 `extensions/`，各自随对应版本构建。
 
 ## 移植版本
 
 - **Forge 1.20.1**：根目录工程，功能基准；Java 17。
 - **Fabric 1.20.1**：Java 17，Fabric Loader 0.15+，Fabric API 0.92+；已同步 1.3.4 的主要 UI、队列、标签、3D 歌词、SMTC / 音量键、播放持久化、环境音效和沉浸模式。
+- **Fabric 26.2**：Java 25，Fabric Loader 0.19.3+，Fabric API 0.161.2+26.2，Loom 1.17.21，Gradle 9.5.1；已完成编译和打包，并修复了摄像机/鼠标 Mixin 签名与 26.2 鼠标按键编号兼容问题。
 - **Fabric 26.3**：Java 25，Fabric Loader 0.20.1+，Fabric API 0.169.4+26.3，Loom 1.19.7，Gradle 9.8.2；已完成编译、打包和发布。
 - **Fabric 1.21.1**：按用户要求暂停；阶段成果不保证可用。
 
@@ -45,7 +55,7 @@ fabric-26.3/                 # Fabric 26.3 独立构建
 - 增加自定义 WAV reader，并改为下载完成后从文件播放，避开 mp3spi 对 WAV 的误判；
 - 已验证 WAV / MP3 / OGG / FLAC / M4A 下载与播放、双客户端同步、暂停位置、歌单持久化（1.0.0 时期记录）。
 
-## Fabric 26.3
+## Fabric 26.2 / 26.3
 
 26.3 使用全新的未混淆运行时名称与客户端渲染/输入 API，工程在独立目录维护：
 
@@ -58,7 +68,7 @@ fabric-26.3/                 # Fabric 26.3 独立构建
 - 已完成：
   - Forge 1.3.4 的界面、主题、队列、歌单、标签编辑、在线搜索、歌曲删除、播放统计、环境音效、3D 歌词、沉浸模式、播放持久化等功能移植；
   - 客户端 / 服务端编译；
-  - 构建产物 `Listentogether-1.3.4-fabric.jar`。
+- Fabric 26.3 构建产物 `Listentogether-1.3.4-fabric-26.3.jar`；Fabric 26.2 构建产物 `Listentogether-1.3.4-fabric-26.2.jar`。
 - 待补充：
   - 在真实 26.3 客户端中进行完整游戏内回归（歌词、SMTC、标签、上传、沉浸模式）；
   - 联机双客户端同步验证；

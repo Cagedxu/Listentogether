@@ -1,0 +1,4 @@
+com.musicmod.audio.AACFileReader
+javazoom.spi.mpeg.sampled.file.MpegAudioFileReader
+javazoom.spi.vorbis.sampled.file.VorbisAudioFileReader
+org.jflac.sound.spi.FlacAudioFileReader

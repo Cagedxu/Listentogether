@@ -8,7 +8,7 @@ version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = "Listentogether-${mod_version}-forge"
+    archivesName = "Listentogether-${mod_version}-forge-${minecraft_version}"
 }
 
 tasks.withType(AbstractArchiveTask).configureEach {
@@ -185,4 +185,3 @@ tasks.named('jar', Jar).configure {
     }
     finalizedBy 'reobfJar'
 }
-

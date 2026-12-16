@@ -7,7 +7,7 @@ version = project.mod_version
 group = project.maven_group
 
 base {
-    archivesName = "Listentogether-${project.mod_version}-fabric"
+    archivesName = "Listentogether-${project.mod_version}-fabric-${project.minecraft_version}"
 }
 
 tasks.withType(AbstractArchiveTask).configureEach {
