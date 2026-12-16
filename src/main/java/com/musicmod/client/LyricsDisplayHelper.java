@@ -30,16 +30,16 @@ public final class LyricsDisplayHelper {
 
     public static String label() {
         MusicModConfig.LyricsDisplay mode = MusicModConfig.getLyricsDisplay();
-        if (mode == MusicModConfig.LyricsDisplay.ORIGINAL) return "仅原文";
-        if (mode == MusicModConfig.LyricsDisplay.ROMAJI) return "显示罗马音";
-        return "显示翻译";
+        if (mode == MusicModConfig.LyricsDisplay.ORIGINAL) return com.musicmod.i18n.Lang.tr("仅原文");
+        if (mode == MusicModConfig.LyricsDisplay.ROMAJI) return com.musicmod.i18n.Lang.tr("显示罗马音");
+        return com.musicmod.i18n.Lang.tr("显示翻译");
     }
 
     public static String shortLabel() {
         MusicModConfig.LyricsDisplay mode = MusicModConfig.getLyricsDisplay();
-        if (mode == MusicModConfig.LyricsDisplay.ORIGINAL) return "原文";
-        if (mode == MusicModConfig.LyricsDisplay.ROMAJI) return "罗马音";
-        return "翻译";
+        if (mode == MusicModConfig.LyricsDisplay.ORIGINAL) return com.musicmod.i18n.Lang.tr("原文");
+        if (mode == MusicModConfig.LyricsDisplay.ROMAJI) return com.musicmod.i18n.Lang.tr("罗马音");
+        return com.musicmod.i18n.Lang.tr("翻译");
     }
 
     public static void cycle() {

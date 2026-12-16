@@ -84,7 +84,13 @@ public class C2SMusicActionPacket {
     public void handle(Supplier<PacketContext> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
-            if (player == null) return;
+            if (player == null) {
+                if (com.musicmod.server.LocalMusicServer.getInstance().isActive()) {
+                    com.musicmod.server.LocalMusicServer.getInstance()
+                            .handleMusicAction(action, songName, seekMs, queue);
+                }
+                return;
+            }
             MusicServerManager mgr = MusicServerManager.getInstance();
             // 控制类操作需要 OP（等级2）
             boolean isOp = player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_MODERATOR);

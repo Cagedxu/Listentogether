@@ -153,7 +153,7 @@ public class ThemedMultiLineEditBox extends AbstractWidget {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return mouseClickedLegacy(event.x(), event.y(), event.button());
+        return mouseClickedLegacy(event.x(), event.y(), toLegacyButton(event.button()));
     }
 
     private boolean mouseDraggedLegacy(double mouseX, double mouseY, int button, double dragX, double dragY) {
@@ -164,7 +164,7 @@ public class ThemedMultiLineEditBox extends AbstractWidget {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        return mouseDraggedLegacy(event.x(), event.y(), event.button(), dragX, dragY);
+        return mouseDraggedLegacy(event.x(), event.y(), toLegacyButton(event.button()), dragX, dragY);
     }
 
     @Override
@@ -182,6 +182,14 @@ public class ThemedMultiLineEditBox extends AbstractWidget {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
         return mouseScrolledLegacy(mouseX, mouseY, vertical);
+    }
+
+    private static int toLegacyButton(int button) {
+        return switch (button) {
+            case 1 -> 0;
+            case 3 -> 1;
+            default -> button;
+        };
     }
 
     @Override

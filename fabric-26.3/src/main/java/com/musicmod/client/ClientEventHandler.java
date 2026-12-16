@@ -1,6 +1,7 @@
 package com.musicmod.client;
 
 import com.musicmod.MusicMod;
+import com.musicmod.compat.BlitCompat;
 import com.musicmod.client.gui.LyricsParser;
 import com.musicmod.config.MusicModConfig;
 import net.minecraft.client.Minecraft;
@@ -283,22 +284,22 @@ public class ClientEventHandler {
             // 翻译在原文后方同一行
             if (MusicModConfig.getHudLyricsAlign() == MusicModConfig.HudLyricsAlign.CENTER) {
                 int centerX = textX + (width - 8 - noteW) / 2;
-                guiGraphics.centeredText(mc.font, combined, centerX, y + 3, 0xFFFFFF);
+                guiGraphics.centeredText(mc.font, combined, centerX, y + 3, 0xFFFFFFFF);
             } else {
-                guiGraphics.text(mc.font, combined, textX, y + 3, 0xFFFFFF);
+                guiGraphics.text(mc.font, combined, textX, y + 3, 0xFFFFFFFF);
             }
         } else if (isLyricsLine && MusicModConfig.getHudLyricsAlign() == MusicModConfig.HudLyricsAlign.CENTER) {
             // 中心对称：原文与译文以文本区中心轴居中
             int centerX = textX + (width - 8 - noteW) / 2;
-            guiGraphics.centeredText(mc.font, drawn, centerX, y + 3, 0xFFFFFF);
+            guiGraphics.centeredText(mc.font, drawn, centerX, y + 3, 0xFFFFFFFF);
             if (drawnTrans != null) {
-                guiGraphics.centeredText(mc.font, drawnTrans, centerX, y + 15, 0xAAAAAA);
+                guiGraphics.centeredText(mc.font, drawnTrans, centerX, y + 15, 0xFFAAAAAA);
             }
         } else {
             // 从左往右：原文与译文左对齐
-            guiGraphics.text(mc.font, drawn, textX, y + 3, 0xFFFFFF);
+            guiGraphics.text(mc.font, drawn, textX, y + 3, 0xFFFFFFFF);
             if (drawnTrans != null) {
-                guiGraphics.text(mc.font, drawnTrans, textX, y + 15, 0xAAAAAA);
+                guiGraphics.text(mc.font, drawnTrans, textX, y + 15, 0xFFAAAAAA);
             }
         }
     }
@@ -366,12 +367,12 @@ public class ClientEventHandler {
             drawCoverScaledHud(g, cover, srcSize, x, y, coverSize);
         } else {
             g.fill(x, y, x + coverSize, y + coverSize, 0x802A2A3A);
-            g.centeredText(font, "♪", x + coverSize / 2 - 2, y + 16, 0x666666);
+            g.centeredText(font, "♪", x + coverSize / 2 - 2, y + 16, 0xFF666666);
         }
 
         // 0.29.0：歌名 - 歌手 同一行；无歌词时保持原位（y + 4），不因缺少歌词而下调
         int titleY = y + 4;
-        g.text(font, drawnTitleLine, textX, titleY, 0xFFFFFF);
+        g.text(font, drawnTitleLine, textX, titleY, 0xFFFFFFFF);
         if (drawnLyrics != null) {
             long now = System.nanoTime();
             if (!drawnLyrics.equals(hudLyricAnimText)) {
@@ -411,7 +412,7 @@ public class ClientEventHandler {
         int crop = Math.min(srcW, srcH);
         int u = (srcW - crop) / 2;
         int v = (srcH - crop) / 2;
-        g.blit(cover, dx, dy, dSize, dSize, u / (float) srcW, v / (float) srcH, crop / (float) srcW, crop / (float) srcH);
+        BlitCompat.blit(g, cover, dx, dy, dSize, dSize, u, v, crop, crop, srcW, srcH);
     }
 
     /** 歌名显示文本（含播放/暂停状态图标） */

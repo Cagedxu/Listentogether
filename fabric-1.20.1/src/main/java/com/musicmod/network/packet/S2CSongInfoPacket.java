@@ -76,4 +76,6 @@ public class S2CSongInfoPacket {
     public long getDurationMs() { return durationMs; }
     public byte[] getCoverJpeg() { return coverJpeg; }
     public String getLyrics() { return lyrics; }
+
+    public String getCoverMime() { return coverMime; }
 }

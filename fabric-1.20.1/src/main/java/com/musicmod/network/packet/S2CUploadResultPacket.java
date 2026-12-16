@@ -45,4 +45,10 @@ public class S2CUploadResultPacket {
         com.musicmod.network.NetworkHandler.sendToPlayer(
                 new S2CUploadResultPacket(success, fileName, message), player);
     }
+
+    public String getFileName() { return fileName; }
+
+    public String getMessage() { return message; }
+
+    public boolean isSuccess() { return success; }
 }

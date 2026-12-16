@@ -33,7 +33,7 @@ public final class AudioTagWriter {
 
     public static Result write(File file, TagEditData data) {
         if (file == null || !file.isFile()) {
-            return new Result(false, "文件不存在", false);
+            return new Result(false, com.musicmod.i18n.Lang.tr("文件不存在"), false);
         }
         String ext = extension(file.getName());
         boolean sidecarFormat = ext.equals("wav") || ext.equals("aiff") || ext.equals("aif");
@@ -89,17 +89,17 @@ public final class AudioTagWriter {
                 // 只清除封面时，配套封面也一并删掉，避免再次读取时又显示旧封面。
                 try { Files.deleteIfExists(new File(stripExt(file) + ".cover.jpg").toPath()); } catch (IOException ignored) {}
             }
-            String msg = "标签已写入: " + file.getName();
-            if (sidecar) msg += "（封面/歌词已写入同名配套文件）";
+            String msg = com.musicmod.i18n.Lang.tr("标签已写入: ") + file.getName();
+            if (sidecar) msg += com.musicmod.i18n.Lang.tr("（封面/歌词已写入同名配套文件）");
             return new Result(true, msg, sidecar);
         } catch (Throwable t) {
             MusicMod.LOGGER.warn("Failed to write tags for {}", file, t);
-            String msg = "标签写入失败: " + (t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage());
+            String msg = com.musicmod.i18n.Lang.tr("标签写入失败: ") + (t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage());
             if (sidecarFormat) {
                 try {
                     if (data.hasCover()) writeCoverSidecar(file, data.cover);
                     if (data.lyrics != null && !data.lyrics.isBlank()) writeLrcSidecar(file, data.lyrics);
-                    return new Result(true, msg + "（已改用配套文件）", true);
+                    return new Result(true, msg + com.musicmod.i18n.Lang.tr("（已改用配套文件）"), true);
                 } catch (Throwable ignored) {
                 }
             }

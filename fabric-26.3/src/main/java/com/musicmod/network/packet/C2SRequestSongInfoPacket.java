@@ -29,7 +29,10 @@ public class C2SRequestSongInfoPacket {
     public void handle(Supplier<PacketContext> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
-            if (player == null) return;
+            if (player == null) {
+                com.musicmod.server.LocalMusicServer.getInstance().handleRequestSongInfo(songName);
+                return;
+            }
             MusicServerManager.getInstance().sendSongInfoToPlayer(player, songName);
         });
         ctx.get().setPacketHandled(true);

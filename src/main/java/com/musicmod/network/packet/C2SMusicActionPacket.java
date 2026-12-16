@@ -136,4 +136,8 @@ public class C2SMusicActionPacket {
         });
         ctx.get().setPacketHandled(true);
     }
+    public byte getAction() { return action; }
+    public String getSongName() { return songName; }
+    public long getSeekMs() { return seekMs; }
+    public List<String> getQueue() { return queue; }
 }

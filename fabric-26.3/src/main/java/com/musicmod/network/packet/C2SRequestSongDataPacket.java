@@ -32,6 +32,10 @@ public class C2SRequestSongDataPacket {
     public void handle(Supplier<PacketContext> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
+            if (player == null) {
+                com.musicmod.server.LocalMusicServer.getInstance().handleSongDataRequest(songName, offsetMs);
+                return;
+            }
             if (player != null) {
                 MusicServerManager.getInstance().onSongDataRequest(player, songName, offsetMs);
             }

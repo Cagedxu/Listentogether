@@ -308,11 +308,11 @@ public class AddSongsToPlaylistScreen extends LegacyScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
+        if (keyCode == 41) {
             onClose();
             return true;
         }
-        if ((keyCode == 257 || keyCode == 335)
+        if ((keyCode == 40 || keyCode == 88)
                 && !pending.isEmpty()
                 && (searchBox == null || !searchBox.isFocused())) {
             confirm();

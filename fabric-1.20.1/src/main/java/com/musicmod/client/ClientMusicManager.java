@@ -110,8 +110,10 @@ public class ClientMusicManager {
             @Override
             public void onPlaybackFinished(String songName) {
                 MusicMod.LOGGER.info("Song finished: {}", songName);
-                // 播放完毕，服务器端会自动处理下一首（通过客户端通知）
-                // 这里不需要额外处理，服务器有自己的计时逻辑
+                if (com.musicmod.server.LocalMusicServer.getInstance().isActive()) {
+                    Minecraft.getInstance().execute(() ->
+                            com.musicmod.server.LocalMusicServer.getInstance().onSongFinished(songName));
+                }
             }
 
             @Override
@@ -485,12 +487,16 @@ public class ClientMusicManager {
     private File findLocalSongFile(String fileName, long expectedSize) {
         try {
             Minecraft mc = Minecraft.getInstance();
-            net.minecraft.server.MinecraftServer server = mc.getSingleplayerServer();
-            if (server == null) return null; // 连接专用服务器，非本地游戏
-
-            String songsDirPath = MusicModConfig.getServerSongsDir();
-            File songsDir = server.getServerDirectory().toPath().resolve(songsDirPath).toFile();
-            if (!songsDir.exists()) return null;
+            File songsDir;
+            if (com.musicmod.server.LocalMusicServer.getInstance().isActive()) {
+                songsDir = com.musicmod.server.LocalMusicServer.getInstance().getSongsDir();
+            } else {
+                net.minecraft.server.MinecraftServer server = mc.getSingleplayerServer();
+                if (server == null) return null; // 连接专用服务器，非本地游戏
+                String songsDirPath = MusicModConfig.getServerSongsDir();
+                songsDir = server.getServerDirectory().toPath().resolve(songsDirPath).toFile();
+            }
+            if (songsDir == null || !songsDir.exists()) return null;
 
             File songFile = new File(songsDir, fileName);
             if (songFile.exists() && songFile.isFile()) {

@@ -21,6 +21,10 @@ public class C2SRequestListPacket {
     public void handle(Supplier<PacketContext> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
+            if (player == null) {
+                com.musicmod.server.LocalMusicServer.getInstance().handleRequestList();
+                return;
+            }
             if (player != null) {
                 // OP 请求列表时先重新扫描音乐库（支持服务器运行期间新增/上传的音乐文件）；
                 // 非 OP 只刷新客户端列表，不触发扫描

@@ -84,7 +84,11 @@ public class C2SPlaylistActionPacket {
     public void handle(Supplier<PacketContext> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
-            if (player == null) return;
+            if (player == null) {
+                com.musicmod.server.LocalMusicServer.getInstance()
+                        .handlePlaylistAction(action, playlistId, value, songs);
+                return;
+            }
             MusicServerManager manager = MusicServerManager.getInstance();
 
             if (!player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_MODERATOR)) {

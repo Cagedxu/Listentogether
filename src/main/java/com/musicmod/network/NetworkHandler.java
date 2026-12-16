@@ -180,6 +180,20 @@ public class NetworkHandler {
      * 客户端向服务器发送包
      */
     public static <MSG> void sendToServer(MSG message) {
+        Boolean local = net.minecraftforge.fml.DistExecutor.unsafeCallWhenOn(
+                net.minecraftforge.api.distmarker.Dist.CLIENT,
+                () -> () -> com.musicmod.client.ClientLocalRouter.isActive());
+        if (Boolean.TRUE.equals(local)) {
+            com.musicmod.client.ClientLocalRouter.handleC2S(message);
+            return;
+        }
         CHANNEL.sendToServer(message);
+    }
+
+    /** 客户端本地后端：直接把 S2C 包交给客户端处理器，不经过网络。 */
+    public static <MSG> void sendLocalS2C(MSG message) {
+        net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(
+                net.minecraftforge.api.distmarker.Dist.CLIENT,
+                () -> () -> com.musicmod.client.ClientLocalRouter.handleS2C(message));
     }
 }

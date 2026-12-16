@@ -73,7 +73,7 @@ public class MusicModConfig {
                     .define("underwaterSound", true);
             immersiveAuto = builder
                     .comment("挂机自动进入沉浸模式")
-                    .define("immersiveAuto", false);
+                    .define("immersiveAuto", true);
             caveEcho = builder
                     .comment("矿洞回音")
                     .define("caveEcho", true);
@@ -354,7 +354,7 @@ public class MusicModConfig {
         try {
             if (CLIENT_SPEC.isLoaded()) return CLIENT.immersiveAuto.get();
         } catch (Throwable ignored) {}
-        return false;
+        return true;
     }
 
     public static void setImmersiveAutoEnabled(boolean v) {

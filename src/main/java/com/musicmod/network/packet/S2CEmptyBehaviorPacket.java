@@ -35,4 +35,5 @@ public class S2CEmptyBehaviorPacket {
         });
         ctx.get().setPacketHandled(true);
     }
+    public com.musicmod.EmptyServerBehavior getBehavior() { return behavior; }
 }

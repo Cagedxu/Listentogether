@@ -225,6 +225,7 @@ public class MusicAppScreen extends LegacyScreen {
     }
 
     private boolean isOp() {
+        if (com.musicmod.server.LocalMusicServer.getInstance().isActive()) return true;
         Minecraft mc = Minecraft.getInstance();
         return mc.player != null && (mc.player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_MODERATOR) || mc.hasSingleplayerServer());
     }
@@ -537,6 +538,13 @@ public class MusicAppScreen extends LegacyScreen {
         }).bounds(btnX, LIST_TOP + 582, btnW, 20).build();
         this.addRenderableWidget(underwaterBtn);
 
+        immersiveAutoBtn = Button.builder(immersiveAutoBtnText(), btn -> {
+            MusicModConfig.setImmersiveAutoEnabled(!MusicModConfig.isImmersiveAutoEnabled());
+            MusicModConfig.saveClientConfig();
+            btn.setMessage(immersiveAutoBtnText());
+        }).bounds(btnX, LIST_TOP + 608, btnW, 20).build();
+        this.addRenderableWidget(immersiveAutoBtn);
+
 
 
         if (singleplayer) {
@@ -761,7 +769,7 @@ public class MusicAppScreen extends LegacyScreen {
             return true;
         }
         // ESC：关闭删除确认；否则直接关闭播放器界面
-        if (keyCode == 256) {
+        if (keyCode == 41) {
             if (deleteConfirmSong != null) {
                 deleteConfirmSong = null;
             } else {
@@ -770,7 +778,7 @@ public class MusicAppScreen extends LegacyScreen {
             return true;
         }
         // 空格暂停/继续（EditBox 聚焦时不拦截，保证正常输入空格）
-        if (keyCode == 32
+        if (keyCode == 44
                 && (songsDirBox == null || !songsDirBox.isFocused())
                 && (searchBox == null || !searchBox.isFocused())
                 && (playlistNameBox == null || !playlistNameBox.isFocused())) {
@@ -940,6 +948,8 @@ public class MusicAppScreen extends LegacyScreen {
             deleteSongHintX = -1;
             deleteSongHintW = 0;
         }
+        renderBackground(g);
+
         // 窗口外遮罩 + 标题栏/边框（真实屏幕坐标）
         renderWindowChrome(g, mouseX, mouseY);
 
@@ -948,8 +958,6 @@ public class MusicAppScreen extends LegacyScreen {
         mouseY -= windowY + WINDOW_TITLE_H;
         g.pose().pushMatrix();
         g.pose().translate(windowX, windowY + WINDOW_TITLE_H);
-
-        renderBackground(g);
 
         // 左侧边栏 / 内容区 / 播放栏：深色模式使用不透明底色，避免透出游戏后整体过深
         boolean light = Theme.isLight();
@@ -1730,7 +1738,7 @@ public class MusicAppScreen extends LegacyScreen {
 
 
     private int settingsContentH() {
-        if (singleplayer) return 492;
+        if (singleplayer) return 516;
         return 516;
     }
 
@@ -1779,9 +1787,9 @@ public class MusicAppScreen extends LegacyScreen {
             positionSetting(worldLyricsFollowBtn, 342, show, visibleH);
             positionSetting(underwaterBtn, 368, show, visibleH);
             positionSetting(immersiveAutoBtn, 394, show, visibleH);
-            positionSetting(songsDirBox, 420, show, visibleH);
-            positionSetting(applyDirBtn, 444, show, visibleH);
-            positionSetting(openSongsDirBtn, 444, show, visibleH);
+            positionSetting(songsDirBox, 444, show, visibleH);
+            positionSetting(applyDirBtn, 468, show, visibleH);
+            positionSetting(openSongsDirBtn, 468, show, visibleH);
         } else {
             positionSetting(openCacheDirBtn, 290, show, visibleH);
             positionSetting(emptyServerBtn, 340, show, visibleH);
@@ -1820,7 +1828,7 @@ public class MusicAppScreen extends LegacyScreen {
                 drawSettingLabel(g, font, Theme.tr("§73D 歌词跟随屏幕"), x, 348);
                 drawSettingLabel(g, font, Theme.tr("§7水下音效"), x, 374);
                 drawSettingLabel(g, font, Theme.tr("§7挂机自动沉浸"), x, 400);
-                drawSettingLabel(g, font, Theme.tr("§7歌曲目录 （单人游戏）"), x, 426);
+                drawSettingLabel(g, font, Theme.tr("§7歌曲目录 （单人游戏）"), x, 420);
             } else {
                 drawSettingLabel(g, font, Theme.tr("§73D 世界歌词"), x, 396);
                 drawSettingLabel(g, font, Theme.tr("§73D 歌词跟随屏幕"), x, 422);
@@ -2123,11 +2131,8 @@ public class MusicAppScreen extends LegacyScreen {
             lyricsScrollDisplay = lyricsScrollPx;
         }
         float drawScroll = Math.max(0f, Math.min(maxScroll, lyricsScrollDisplay));
-        // 剪刀区域必须使用真实屏幕坐标（GuiGraphicsExtractor 的 scissor 不受 pose 位移影响）
-        g.enableScissor(windowX + x + 4,
-                windowY + WINDOW_TITLE_H + lrcY,
-                windowX + x + w - 4,
-                windowY + WINDOW_TITLE_H + lrcY + lrcH);
+        // 26.3 的 enableScissor 会应用当前 pose 位移，因此这里必须使用局部坐标
+        g.enableScissor(x + 4, lrcY, x + w - 4, lrcY + lrcH);
         int textMaxW = w - 28;
         for (int i = 0; i < lines.size(); i++) {
             int ly = lrcY + 4 + lineYs[i] - Math.round(drawScroll);
@@ -2685,17 +2690,8 @@ public class MusicAppScreen extends LegacyScreen {
 
         // 进度条拖动：边拖边 seek，但 150ms 最多发一次，避免每个像素都重开音频流。
         if (progressDragging) {
-            long target = clampSeekMs(mx);
-            dragPreviewMs = target;
-            long now = System.currentTimeMillis();
-            if (!ClientMusicManager.getInstance().isBuffering()
-                    && now - lastSeekDragSentMs >= 150L
-                    && Math.abs(target - lastSeekDragTargetMs) >= 300L) {
-                lastSeekDragSentMs = now;
-                lastSeekDragTargetMs = target;
-                NetworkHandler.sendToServer(new C2SMusicActionPacket(
-                        C2SMusicActionPacket.ACTION_SEEK, "", target));
-            }
+            // 拖动只更新本地预览，松手时再真正 seek 一次，避免反复重开音频造成卡顿
+            dragPreviewMs = clampSeekMs(mx);
             return true;
         }
 

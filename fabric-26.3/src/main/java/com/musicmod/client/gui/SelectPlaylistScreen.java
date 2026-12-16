@@ -177,7 +177,7 @@ public class SelectPlaylistScreen extends LegacyScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
+        if (keyCode == 41) {
             onClose();
             return true;
         }

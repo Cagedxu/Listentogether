@@ -40,4 +40,7 @@ public class S2CPlaybackSyncPacket {
                 ClientMusicManager.getInstance().onPlaybackSync(songName, positionMs, paused)));
         ctx.get().setPacketHandled(true);
     }
+    public String getSongName() { return songName; }
+    public long getPositionMs() { return positionMs; }
+    public boolean isPaused() { return paused; }
 }

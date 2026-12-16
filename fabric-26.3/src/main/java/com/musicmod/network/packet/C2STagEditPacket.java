@@ -123,6 +123,11 @@ public class C2STagEditPacket {
     public void handle(Supplier<PacketContext> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
+            if (player == null) {
+                com.musicmod.server.LocalMusicServer.getInstance()
+                        .handleTagEdit(song, title, artist, album, lyrics, cover, coverMime);
+                return;
+            }
             if (player == null || (!player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_MODERATOR) && !player.level().getServer().isSingleplayer())) return;
             MusicServerManager manager = MusicServerManager.getInstance();
             File file = manager.getMusicLibrary().getSongFile(song);

@@ -224,7 +224,8 @@ public class MusicAppScreen extends Screen {
 
     private boolean isOp() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && (mc.player.hasPermissions(2) || mc.hasSingleplayerServer());
+        return mc.player != null && (mc.player.hasPermissions(2) || mc.hasSingleplayerServer()
+                || com.musicmod.server.LocalMusicServer.getInstance().isActive());
     }
 
     /** 单人存档房主即使未开作弊也允许编辑源文件；多人仅 OP。 */
@@ -1734,7 +1735,7 @@ public class MusicAppScreen extends Screen {
 
 
     private int settingsContentH() {
-        if (singleplayer) return 492;
+        if (singleplayer) return 516;
         return 516;
     }
 
@@ -1783,9 +1784,9 @@ public class MusicAppScreen extends Screen {
             positionSetting(worldLyricsFollowBtn, 342, show, visibleH);
             positionSetting(underwaterBtn, 368, show, visibleH);
             positionSetting(immersiveAutoBtn, 394, show, visibleH);
-            positionSetting(songsDirBox, 420, show, visibleH);
-            positionSetting(applyDirBtn, 444, show, visibleH);
-            positionSetting(openSongsDirBtn, 444, show, visibleH);
+            positionSetting(songsDirBox, 444, show, visibleH);
+            positionSetting(applyDirBtn, 468, show, visibleH);
+            positionSetting(openSongsDirBtn, 468, show, visibleH);
         } else {
             positionSetting(openCacheDirBtn, 290, show, visibleH);
             positionSetting(emptyServerBtn, 340, show, visibleH);
@@ -1824,7 +1825,7 @@ public class MusicAppScreen extends Screen {
                 drawSettingLabel(g, font, Theme.tr("§73D 歌词跟随屏幕"), x, 348);
                 drawSettingLabel(g, font, Theme.tr("§7水下音效"), x, 374);
                 drawSettingLabel(g, font, Theme.tr("§7挂机自动沉浸"), x, 400);
-                drawSettingLabel(g, font, Theme.tr("§7歌曲目录 （单人游戏）"), x, 426);
+                drawSettingLabel(g, font, Theme.tr("§7歌曲目录 （单人游戏）"), x, 420);
             } else {
                 drawSettingLabel(g, font, Theme.tr("§73D 世界歌词"), x, 396);
                 drawSettingLabel(g, font, Theme.tr("§73D 歌词跟随屏幕"), x, 422);
@@ -2683,19 +2684,9 @@ public class MusicAppScreen extends Screen {
         mouseY -= windowY + WINDOW_TITLE_H;
         int mx = (int) mouseX, my = (int) mouseY;
 
-        // 进度条拖动：边拖边 seek，但 150ms 最多发一次，避免每个像素都重开音频流。
+        // 进度条拖动：只更新预览，松开时再发送一次 seek，避免拖动过程中反复重开音频流。
         if (progressDragging) {
-            long target = clampSeekMs(mx);
-            dragPreviewMs = target;
-            long now = System.currentTimeMillis();
-            if (!ClientMusicManager.getInstance().isBuffering()
-                    && now - lastSeekDragSentMs >= 150L
-                    && Math.abs(target - lastSeekDragTargetMs) >= 300L) {
-                lastSeekDragSentMs = now;
-                lastSeekDragTargetMs = target;
-                NetworkHandler.sendToServer(new C2SMusicActionPacket(
-                        C2SMusicActionPacket.ACTION_SEEK, "", target));
-            }
+            dragPreviewMs = clampSeekMs(mx);
             return true;
         }
 

@@ -56,4 +56,9 @@ public class C2SUploadSongPacket {
         });
         ctx.get().setPacketHandled(true);
     }
+    public String getFileName() { return fileName; }
+    public int getChunkIndex() { return chunkIndex; }
+    public int getTotalChunks() { return totalChunks; }
+    public byte[] getData() { return data; }
+    public boolean isLastChunk() { return lastChunk; }
 }

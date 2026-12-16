@@ -321,7 +321,7 @@ public class AudioEngine {
             throw new LineUnavailableException("SourceDataLine not supported for format: " + playFormat);
         }
         line = (SourceDataLine) AudioSystem.getLine(info);
-        line.open(playFormat, 262144);
+        line.open(playFormat, 65536);
         underwaterFilter.configure(playFormat.getSampleRate(), playFormat.getChannels(),
                 playFormat.getSampleSizeInBits(), playFormat.isBigEndian());
         applyVolume();

@@ -28,8 +28,8 @@ public final class TagEditData {
     }
 
     public String summary() {
-        String a = artist.isEmpty() ? "未知作者" : artist;
-        String al = album.isEmpty() ? "未知专辑" : album;
+        String a = artist.isEmpty() ? com.musicmod.i18n.Lang.tr("未知作者") : artist;
+        String al = album.isEmpty() ? com.musicmod.i18n.Lang.tr("未知专辑") : album;
         return title + " — " + a + " / " + al + (source.isEmpty() ? "" : "  [" + source + "]");
     }
 }

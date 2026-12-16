@@ -136,4 +136,11 @@ public class C2STagEditPacket {
         });
         ctx.get().setPacketHandled(true);
     }
+    public String getSong() { return song; }
+    public String getTitle() { return title; }
+    public String getArtist() { return artist; }
+    public String getAlbum() { return album; }
+    public String getLyrics() { return lyrics; }
+    public byte[] getCover() { return cover; }
+    public String getCoverMime() { return coverMime; }
 }

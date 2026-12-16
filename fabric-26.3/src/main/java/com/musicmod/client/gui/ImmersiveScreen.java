@@ -310,7 +310,7 @@ public class ImmersiveScreen extends LegacyScreen {
         if (bytes == null || bytes.length == 0) return;
 
         try {
-            NativeImage image = NativeImage.read(new ByteArrayInputStream(bytes));
+            NativeImage image = com.musicmod.client.CoverTextureManager.decodeImage(bytes);
             coverSrcW = image.getWidth();
             coverSrcH = image.getHeight();
             DynamicTexture texture = new DynamicTexture(() -> "cover", image);
@@ -455,9 +455,9 @@ public class ImmersiveScreen extends LegacyScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        boolean movement = keyCode == 87 || keyCode == 65 || keyCode == 83 || keyCode == 68
-                || keyCode == 32 || keyCode == 340 || keyCode == 344;
-        if (keyCode == 256 || movement || ModKeyMappings.IMMERSIVE.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers))) {
+        boolean movement = keyCode == 26 || keyCode == 4 || keyCode == 22 || keyCode == 7
+                || keyCode == 44 || keyCode == 225 || keyCode == 229;
+        if (keyCode == 41 || movement || ModKeyMappings.IMMERSIVE.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers))) {
             while (ModKeyMappings.IMMERSIVE.consumeClick()) {
             }
             onClose();

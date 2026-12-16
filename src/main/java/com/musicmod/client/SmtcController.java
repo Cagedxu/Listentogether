@@ -267,7 +267,7 @@ public final class SmtcController {
         }
 
         String title = info.title.isBlank() ? stripExtension(song) : info.title;
-        String artist = info.artist.isBlank() ? "未知" : info.artist;
+        String artist = info.artist.isBlank() ? com.musicmod.i18n.Lang.tr("未知") : info.artist;
         String album = info.album.isBlank() ? "" : info.album;
         JMTCMusicProperties props = new JMTCMusicProperties(
                 title, artist, album, artist, new String[0], 0, 0, art);

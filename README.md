@@ -4,8 +4,8 @@
 
 面向 Minecraft 的**全服同步音乐播放器** mod：由服务器统一播放，所有在线玩家同步收听同一首歌；支持 Forge 1.20.1、Fabric 1.20.1 和 Fabric 26.3。
 
-**最新版本：1.3.3**  
-[下载 Release](https://github.com/Cagedxu/Listentogether/releases/tag/v1.3.3) · [问题反馈](https://github.com/Cagedxu/Listentogether/issues)
+**最新版本：1.3.4**  
+[下载 Release](https://github.com/Cagedxu/Listentogether/releases/tag/v1.3.4) · [问题反馈](https://github.com/Cagedxu/Listentogether/issues)
 
 ---
 
@@ -13,9 +13,9 @@
 
 | 平台 | Minecraft | 环境 | 构建产物 |
 | --- | --- | --- | --- |
-| Forge | 1.20.1 | Java 17，Forge 47+ | `build/libs/Listentogether-1.3.3-forge.jar` |
-| Fabric | 1.20.1 | Java 17，Fabric Loader 0.15+，Fabric API 0.92+ | `fabric-1.20.1/build/libs/Listentogether-1.3.3-fabric.jar` |
-| Fabric | 26.3 | Java 25，Fabric Loader 0.20.1+，Fabric API 0.169.4+26.3 | `fabric-26.3/build/libs/Listentogether-1.3.3-fabric.jar` |
+| Forge | 1.20.1 | Java 17，Forge 47+ | `build/libs/Listentogether-1.3.4-forge.jar` |
+| Fabric | 1.20.1 | Java 17，Fabric Loader 0.15+，Fabric API 0.92+ | `fabric-1.20.1/build/libs/Listentogether-1.3.4-fabric.jar` |
+| Fabric | 26.3 | Java 25，Fabric Loader 0.20.1+，Fabric API 0.169.4+26.3 | `fabric-26.3/build/libs/Listentogether-1.3.4-fabric.jar` |
 
 客户端与服务端都需要安装对应平台版本。SMTC 仅 Windows 可用；Forge 1.20.1 提供基准功能，两个 Fabric 工程保持同步移植。
 
@@ -50,7 +50,7 @@
 ./gradlew build
 ```
 
-产物：`build/libs/Listentogether-1.3.3-forge.jar`
+产物：`build/libs/Listentogether-1.3.4-forge.jar`
 
 ### Fabric 1.20.1
 
@@ -58,7 +58,7 @@
 ./gradlew -p fabric-1.20.1 build
 ```
 
-产物：`fabric-1.20.1/build/libs/Listentogether-1.3.3-fabric.jar`
+产物：`fabric-1.20.1/build/libs/Listentogether-1.3.4-fabric.jar`
 
 ### Fabric 26.3
 
@@ -69,7 +69,7 @@ cd fabric-26.3
 ./gradlew build
 ```
 
-产物：`fabric-26.3/build/libs/Listentogether-1.3.3-fabric.jar`
+产物：`fabric-26.3/build/libs/Listentogether-1.3.4-fabric.jar`
 
 更多移植与验证记录见 [PORTING.md](PORTING.md)。
 

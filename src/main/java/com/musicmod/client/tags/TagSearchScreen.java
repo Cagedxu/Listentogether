@@ -230,7 +230,7 @@ public class TagSearchScreen extends Screen {
             g.drawString(font, font.plainSubstrByWidth(c.title, 190), x + 56, ry + 2, Theme.c(0xFFFFFF), false);
             String sub = c.artist + (c.album.isEmpty() ? "" : "  ·  " + c.album);
             g.drawString(font, font.plainSubstrByWidth(sub, 200), x + 56, ry + 15, Theme.c(0xAAAAAA), false);
-            g.drawString(font, c.source, listRight - 62, ry + 8, Theme.c(0x88AACC), false);
+            g.drawString(font, com.musicmod.i18n.Lang.tr(c.source), listRight - 62, ry + 8, Theme.c(0x88AACC), false);
         }
         // 选中项大封面，完整等比显示
         if (selected >= 0 && selected < results.size()) {

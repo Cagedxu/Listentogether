@@ -39,4 +39,5 @@ public class S2CPlayCountsPacket {
                 ClientTagStore.getInstance().onPlayCountsReceived(counts)));
         ctx.get().setPacketHandled(true);
     }
+    public Map<String, Integer> getCounts() { return counts; }
 }

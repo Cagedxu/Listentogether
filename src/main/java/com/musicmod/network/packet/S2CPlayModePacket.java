@@ -35,4 +35,5 @@ public class S2CPlayModePacket {
         });
         ctx.get().setPacketHandled(true);
     }
+    public com.musicmod.PlayMode getPlayMode() { return playMode; }
 }

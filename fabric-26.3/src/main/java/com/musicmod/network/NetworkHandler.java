@@ -10,6 +10,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.client.Minecraft;
 
 /** Fabric 网络通道：用一个 S2C/C2S channel 承载所有内部包。 */
 public final class NetworkHandler {
@@ -61,7 +62,20 @@ public final class NetworkHandler {
     public static <MSG> void sendToServer(MSG message) {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         encodeC2S(message, buf);
+        if (com.musicmod.server.LocalMusicServer.getInstance().isActive()) {
+            int id = buf.readVarInt();
+            dispatchC2S(id, buf, new PacketContext(null, Runnable::run));
+            return;
+        }
         ClientPlayNetworking.send(toPayload(buf));
+    }
+
+    /** 无服务端模组时，由客户端本地后端直接投递 S2C 包。 */
+    public static <MSG> void sendLocalS2C(MSG message) {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        encodeS2C(message, buf);
+        int id = buf.readVarInt();
+        dispatchS2C(id, buf, new PacketContext(null, r -> Minecraft.getInstance().execute(r)));
     }
 
     private static RawPayload toPayload(FriendlyByteBuf buf) {

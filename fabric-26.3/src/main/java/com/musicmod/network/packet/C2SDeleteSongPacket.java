@@ -26,6 +26,10 @@ public class C2SDeleteSongPacket {
     public void handle(Supplier<PacketContext> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
+            if (player == null) {
+                com.musicmod.server.LocalMusicServer.getInstance().handleDelete(song);
+                return;
+            }
             if (player == null || (!player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_MODERATOR) && !player.level().getServer().isSingleplayer())) return;
             MusicServerManager.getInstance().deleteSong(song);
         });

@@ -110,6 +110,10 @@ public class ClientMusicManager {
             @Override
             public void onPlaybackFinished(String songName) {
                 MusicMod.LOGGER.info("Song finished: {}", songName);
+                if (com.musicmod.server.LocalMusicServer.getInstance().isActive()) {
+                    Minecraft.getInstance().execute(() ->
+                            com.musicmod.server.LocalMusicServer.getInstance().onSongFinished(songName));
+                }
                 // 播放完毕，服务器端会自动处理下一首（通过客户端通知）
                 // 这里不需要额外处理，服务器有自己的计时逻辑
             }
@@ -484,6 +488,16 @@ public class ClientMusicManager {
      */
     private File findLocalSongFile(String fileName, long expectedSize) {
         try {
+            if (com.musicmod.server.LocalMusicServer.getInstance().isActive()) {
+                File dir = com.musicmod.server.LocalMusicServer.getInstance().getSongsDir();
+                if (dir != null) {
+                    File local = new File(dir, fileName);
+                    if (local.isFile() && (expectedSize <= 0 || local.length() == expectedSize)) {
+                        return local;
+                    }
+                }
+                return null;
+            }
             Minecraft mc = Minecraft.getInstance();
             net.minecraft.server.MinecraftServer server = mc.getSingleplayerServer();
             if (server == null) return null; // 连接专用服务器，非本地游戏

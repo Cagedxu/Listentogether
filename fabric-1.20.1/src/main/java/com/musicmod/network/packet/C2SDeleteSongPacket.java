@@ -31,4 +31,6 @@ public class C2SDeleteSongPacket {
         });
         ctx.get().setPacketHandled(true);
     }
+
+    public String getSong() { return song; }
 }

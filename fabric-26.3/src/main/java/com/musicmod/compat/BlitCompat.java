@@ -8,6 +8,6 @@ public final class BlitCompat {
     public static void blit(GuiGraphicsExtractor g, Identifier tex, int x, int y, int w, int h,
                             float u, float v, float uw, float vh, float tw, float th) {
         if (tex == null || tw <= 0 || th <= 0) return;
-        g.blit(tex, x, y, w, h, u / tw, v / th, (u + uw) / tw, (v + vh) / th);
+        g.blit(tex, x, y, x + w, y + h, u / tw, (u + uw) / tw, v / th, (v + vh) / th);
     }
 }

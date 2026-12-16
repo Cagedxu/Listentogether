@@ -142,4 +142,8 @@ public class C2SPlaylistActionPacket {
         });
         ctx.get().setPacketHandled(true);
     }
+    public byte getAction() { return action; }
+    public String getPlaylistId() { return playlistId; }
+    public String getValue() { return value; }
+    public List<String> getSongs() { return songs; }
 }

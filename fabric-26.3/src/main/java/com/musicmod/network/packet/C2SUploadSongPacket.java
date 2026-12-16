@@ -49,7 +49,10 @@ public class C2SUploadSongPacket {
     public void handle(Supplier<PacketContext> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
-            if (player != null) {
+            if (player == null) {
+                com.musicmod.server.LocalMusicServer.getInstance()
+                        .handleUpload(fileName, chunkIndex, totalChunks, data, lastChunk);
+            } else {
                 MusicServerManager.getInstance().onUploadChunkReceived(
                         player, fileName, chunkIndex, totalChunks, data, lastChunk);
             }

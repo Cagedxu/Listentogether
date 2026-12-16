@@ -53,12 +53,15 @@ public class ClientEventHandler {
     public static void onClientPlayerLoggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
         // 初始化客户端管理器
         ClientMusicManager.getInstance().init();
+        backendProbeTicks = 30;
         MusicMod.LOGGER.info(Lang.tr("一起听 client initialized"));
     }
 
     @SubscribeEvent
     public static void onClientPlayerLoggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
         // 断开连接时停止播放并清理标签/封面/歌词缓存
+        backendProbeTicks = -1;
+        com.musicmod.server.LocalMusicServer.getInstance().deactivate();
         ClientMusicManager.getInstance().stopAsync();
         ClientTagStore.getInstance().clear();
         ClientPlaylists.getInstance().clear();
@@ -78,6 +81,7 @@ public class ClientEventHandler {
      */
     private static boolean fontThemeChecked = false;
     private static int smtcTickCounter = 0;
+    private static int backendProbeTicks = -1;
     private static long lastActivityMs = 0L;
     private static double lastActivityX = Double.NaN;
     private static double lastActivityY = Double.NaN;
@@ -128,6 +132,14 @@ public class ClientEventHandler {
             }
         }
         if (mc.player == null) return;
+        if (backendProbeTicks > 0 && --backendProbeTicks == 0) {
+            if (ClientLocalRouter.serverHasMod()) {
+                com.musicmod.server.LocalMusicServer.getInstance().deactivate();
+            } else {
+                com.musicmod.server.LocalMusicServer.getInstance().activate(mc.gameDirectory.toPath());
+            }
+        }
+        com.musicmod.server.LocalMusicServer.getInstance().tick();
 
         long now = System.currentTimeMillis();
         if (lastActivityMs == 0L) markActivity();

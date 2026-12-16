@@ -16,12 +16,12 @@ public class ClientUploadNotifier {
 
         String text;
         if (success) {
-            text = "§a[一起听] §f上传成功: " + fileName;
+            text = com.musicmod.i18n.Lang.tr("§a[一起听] §f上传成功: ") + fileName;
             if (message != null && !message.isEmpty()) {
                 text += " §7(" + message + ")";
             }
         } else {
-            text = "§c[一起听] §f上传失败: " + fileName + " §7- " + message;
+            text = com.musicmod.i18n.Lang.tr("§c[一起听] §f上传失败: ") + fileName + " §7- " + message;
         }
 
         mc.player.displayClientMessage(Component.literal(text), false);

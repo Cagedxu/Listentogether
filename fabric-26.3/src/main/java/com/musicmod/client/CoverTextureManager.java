@@ -7,6 +7,8 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 import java.io.ByteArrayInputStream;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -23,6 +25,27 @@ public class CoverTextureManager {
     private static final Map<String, int[]> sizes = new ConcurrentHashMap<>();
 
     /**
+     * 26.3 的 NativeImage.read 只接受 PNG，而歌曲封面通常是 JPEG。
+     * 用 ImageIO 解码后逐像素写入 NativeImage，供歌单/标签/沉浸模式复用。
+     */
+    public static NativeImage decodeImage(byte[] bytes) throws java.io.IOException {
+        BufferedImage src = ImageIO.read(new ByteArrayInputStream(bytes));
+        if (src == null) throw new java.io.IOException("Unsupported cover image");
+        NativeImage nativeImage = new NativeImage(src.getWidth(), src.getHeight(), true);
+        for (int y = 0; y < src.getHeight(); y++) {
+            for (int x = 0; x < src.getWidth(); x++) {
+                int argb = src.getRGB(x, y);
+                int a = (argb >>> 24) & 0xFF;
+                int r = (argb >>> 16) & 0xFF;
+                int g = (argb >>> 8) & 0xFF;
+                int b = argb & 0xFF;
+                nativeImage.setPixelABGR(x, y, (a << 24) | (b << 16) | (g << 8) | r);
+            }
+        }
+        return nativeImage;
+    }
+
+    /**
      * 娉ㄥ唽灏侀潰绾圭悊銆?
      * @param songName 姝屾洸鍚嶏紙浣滀负缂撳瓨 key锛?
      * @param jpegBytes JPEG/PNG 鍥剧墖瀛楄妭
@@ -35,7 +58,9 @@ public class CoverTextureManager {
                 // 缁濅笉鑳界敤 ByteBuffer.wrap()锛堝爢缂撳啿鍖猴級鈥斺€擫WJGL 鐨?stbi_load_from_memory
                 // 瑕佹眰 direct buffer锛屽爢 buffer 浼犵粰 native 灞備細瑙﹀彂 EXCEPTION_ACCESS_VIOLATION 宕╂簝銆?
                 // stb_image 鏈韩鏀寔 JPEG/PNG锛屾棤闇€ BufferedImage 涓浆銆?
-                NativeImage nativeImage = NativeImage.read(new ByteArrayInputStream(jpegBytes));
+                // Minecraft 26.3 的 NativeImage.read 只接受 PNG；歌曲封面通常是 JPEG，
+                // 先用 ImageIO 解码为 BufferedImage，再逐像素写入 NativeImage。
+                NativeImage nativeImage = decodeImage(jpegBytes);
 
                 Identifier texId = Identifier.fromNamespaceAndPath(MusicMod.MOD_ID, "cover_" + sanitize(songName));
                 DynamicTexture texture = new DynamicTexture(() -> songName, nativeImage);

@@ -5,6 +5,7 @@ import com.musicmod.network.packet.*;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -57,11 +58,26 @@ public final class NetworkHandler {
         ServerPlayNetworking.send(player, CHANNEL_S2C, buf);
     }
 
-    /** 客户端向服务器发送 */
+    /** 客户端向服务器发送；如果当前是“无模组服客户端本地模式”，直接交给本地后端。 */
     public static <MSG> void sendToServer(MSG message) {
+        if (com.musicmod.client.ClientLocalRouter.isActive()) {
+            com.musicmod.client.ClientLocalRouter.handleC2S(message);
+            return;
+        }
         FriendlyByteBuf buf = PacketByteBufs.create();
         encodeC2S(message, buf);
         ClientPlayNetworking.send(CHANNEL_C2S, buf);
+    }
+
+    /** 服务器是否安装了本模组（客户端 Fabric 通路的检测方式）。 */
+    public static boolean canSendC2S() {
+        return ClientPlayNetworking.canSend(CHANNEL_C2S);
+    }
+
+    /** 本地客户端后端把 S2C 包直接送入客户端处理，不经过真实网络。 */
+    public static <MSG> void sendLocalS2C(MSG message) {
+        Minecraft client = Minecraft.getInstance();
+        com.musicmod.client.ClientLocalRouter.handleS2C(message);
     }
 
     // ==================== 编码 ====================

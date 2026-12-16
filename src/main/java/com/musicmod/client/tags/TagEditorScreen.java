@@ -89,9 +89,9 @@ public class TagEditorScreen extends Screen {
 
         int row1 = y + 40;
         int rowGap = Math.max(24, Math.min(36, (panelH - 160) / 3));
-        titleBox = box(fieldX, row1, fieldW, data.title, "曲名");
-        artistBox = box(fieldX, row1 + rowGap, fieldW, data.artist, "作者");
-        albumBox = box(fieldX, row1 + rowGap * 2, fieldW, data.album, "专辑");
+        titleBox = box(fieldX, row1, fieldW, data.title, com.musicmod.i18n.Lang.tr("曲名"));
+        artistBox = box(fieldX, row1 + rowGap, fieldW, data.artist, com.musicmod.i18n.Lang.tr("作者"));
+        albumBox = box(fieldX, row1 + rowGap * 2, fieldW, data.album, com.musicmod.i18n.Lang.tr("专辑"));
 
         int searchW = Math.min(92, Math.max(60, panelW / 6));
         addRenderableWidget(new CardButton(x + panelW - searchW - 16, y + 8, searchW, 20,
@@ -351,11 +351,11 @@ public class TagEditorScreen extends Screen {
         int fieldX = x + 24 + coverSize + 16;
         int row1 = y + 40;
         int rowGap = Math.max(24, Math.min(36, (panelH - 160) / 3));
-        label(g, "曲名", fieldX, row1 - 12);
-        label(g, "作者", fieldX, row1 + rowGap - 12);
-        label(g, "专辑", fieldX, row1 + rowGap * 2 - 12);
+        label(g, com.musicmod.i18n.Lang.tr("曲名"), fieldX, row1 - 12);
+        label(g, com.musicmod.i18n.Lang.tr("作者"), fieldX, row1 + rowGap - 12);
+        label(g, com.musicmod.i18n.Lang.tr("专辑"), fieldX, row1 + rowGap * 2 - 12);
         int lyricsTop = row1 + rowGap * 2 + 18 + 20;
-        label(g, "歌词", x + 24, lyricsTop - 12);
+        label(g, com.musicmod.i18n.Lang.tr("歌词"), x + 24, lyricsTop - 12);
         super.render(g, mouseX, mouseY, partial);
 
         if (!status.isEmpty()) {

@@ -26,6 +26,7 @@ public class ClientEventHandler {
     private static double lastActivityZ = Double.NaN;
     private static float lastActivityYaw = Float.NaN;
     private static float lastActivityPitch = Float.NaN;
+    private static int backendProbeTicks = -1;
 
     /** 玩家有移动/视角变化时重置挂机计时。 */
     public static void markActivity() {
@@ -43,6 +44,7 @@ public class ClientEventHandler {
     public static void onClientPlayerLoggedIn() {
         // 初始化客户端管理器
         ClientMusicManager.getInstance().init();
+        backendProbeTicks = 30;
         MusicMod.LOGGER.info("一起听 client initialized");
     }
 
@@ -52,6 +54,8 @@ public class ClientEventHandler {
         lastActivityX = lastActivityY = lastActivityZ = Double.NaN;
         lastActivityYaw = lastActivityPitch = Float.NaN;
         // 断开连接时停止播放并清理标签/封面/歌词缓存
+        backendProbeTicks = -1;
+        com.musicmod.server.LocalMusicServer.getInstance().deactivate();
         ClientMusicManager.getInstance().stopAsync();
         ClientTagStore.getInstance().clear();
         ClientPlaylists.getInstance().clear();
@@ -68,6 +72,14 @@ public class ClientEventHandler {
     public static void onClientTick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
+        if (backendProbeTicks > 0 && --backendProbeTicks == 0) {
+            if (ClientLocalRouter.serverHasMod()) {
+                com.musicmod.server.LocalMusicServer.getInstance().deactivate();
+            } else {
+                com.musicmod.server.LocalMusicServer.getInstance().activate(mc.gameDirectory.toPath());
+            }
+        }
+        com.musicmod.server.LocalMusicServer.getInstance().tick();
 
         long now = System.currentTimeMillis();
         if (lastActivityMs == 0L) markActivity();

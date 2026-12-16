@@ -17,33 +17,46 @@ public class ModKeyMappings {
     public static final KeyMapping OPEN_PLAYER = new KeyMapping(
             "key.musicmod.open_player",
             InputConstants.Type.KEYBOARD,
-            297,
+            InputConstants.KEY_F8,
             CATEGORY);
 
     public static final KeyMapping PREV_TRACK = new KeyMapping(
             "key.musicmod.prev_track", InputConstants.Type.KEYBOARD,
-            265, CATEGORY);
+            InputConstants.KEY_UP, CATEGORY);
     public static final KeyMapping NEXT_TRACK = new KeyMapping(
             "key.musicmod.next_track", InputConstants.Type.KEYBOARD,
-            264, CATEGORY);
+            InputConstants.KEY_DOWN, CATEGORY);
     public static final KeyMapping SEEK_BACK = new KeyMapping(
             "key.musicmod.seek_back", InputConstants.Type.KEYBOARD,
-            263, CATEGORY);
+            InputConstants.KEY_LEFT, CATEGORY);
     public static final KeyMapping SEEK_FORWARD = new KeyMapping(
             "key.musicmod.seek_forward", InputConstants.Type.KEYBOARD,
-            262, CATEGORY);
+            InputConstants.KEY_RIGHT, CATEGORY);
 
     public static final KeyMapping IMMERSIVE = new KeyMapping(
             "key.musicmod.immersive",
             InputConstants.Type.KEYBOARD,
-            298,
+            InputConstants.KEY_F9,
             CATEGORY);
 
     public static final KeyMapping CYCLE_PLAY_MODE = new KeyMapping(
             "key.musicmod.cycle_play_mode",
             InputConstants.Type.KEYBOARD,
-            78,
+            InputConstants.KEY_K,
             CATEGORY);
+
+    private static boolean reloadAttempted;
+
+    /** 26.3: if client init ran after Options.load, reload Options once to merge mod keys. */
+    public static void ensureRegisteredInOptions(net.minecraft.client.Minecraft client) {
+        if (reloadAttempted || client == null || client.options == null) return;
+        for (KeyMapping mapping : client.options.keyMappings) {
+            if (mapping == OPEN_PLAYER) return;
+        }
+        reloadAttempted = true;
+        com.musicmod.MusicMod.LOGGER.warn("Key mappings are not in Options.keyMappings; reloading options once");
+        client.options.load();
+    }
 
     public static void register() {
         KeyMappingHelper.registerKeyMapping(OPEN_PLAYER);
