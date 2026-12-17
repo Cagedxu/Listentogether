@@ -34,7 +34,7 @@ fabric-1.20.1/build/libs/Listentogether-1.3.4-fabric-1.20.1.jar
 - 没有 Mod Menu 配置入口；可从播放器界面进入设置。
 - 音频库以 Fabric nested jar 形式打包；JAAD 核心类内联但排除其 SPI，避免 WAV 被误判。
 - SMTC 与音量键需要 Windows 客户端环境。
-- 罗马音显示为可选独立拓展，需另行安装。
+- 罗马音显示由独立仓库 [Listentogether-Romaji](https://github.com/KKKuuichi/Listentogether-Romaji) 提供，需另行安装。
 
 ## 验证状态
 

@@ -27,14 +27,9 @@ fabric-26.2/                 # Fabric 26.2 独立构建（Loom 1.17.21 / Gradle 
 fabric-26.3/                 # Fabric 26.3 独立构建
   src/main/java/com/musicmod/compat/   # 26.3 兼容层
   src/main/java/com/musicmod/network/  # 26.3 Payload 通信
-extensions/                  # 罗马音可选扩展（各版本独立构建）
-  romaji-forge-1.20.1/
-  romaji-fabric-1.20.1/
-  romaji-fabric-26.2/
-  romaji-fabric-26.3/
 ```
 
-罗马音与其他可选拓展集中在 `extensions/`，各自随对应版本构建。
+罗马音拓展已拆分为独立仓库：[KKKuuichi/Listentogether-Romaji](https://github.com/KKKuuichi/Listentogether-Romaji)。
 
 ## 移植版本
 
