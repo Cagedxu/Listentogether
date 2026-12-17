@@ -1,24 +1,24 @@
 # Modrinth 发布清单
 
 - **项目名**：一起听 (Listen Together)
-- **版本**：`1.3.4`
+- **版本**：`1.4.0`
 - **游戏版本**：Minecraft `1.20.1` / `26.2` / `26.3`
 - **加载器**：Forge（1.20.1）、Fabric（1.20.1 / 26.2 / 26.3）
 - **文件**：
-  - `Listentogether-1.3.4-forge-1.20.1.jar`
-  - `Listentogether-1.3.4-fabric-1.20.1.jar`
-  - `Listentogether-1.3.4-fabric-26.2.jar`
-  - `Listentogether-1.3.4-fabric-26.3.jar`
+  - `Listentogether-1.4.0-forge-1.20.1.jar`
+  - `Listentogether-1.4.0-fabric-1.20.1.jar`
+  - `Listentogether-1.4.0-fabric-26.2.jar`
+  - `Listentogether-1.4.0-fabric-26.3.jar`
 - **项目许可证**：GPL-3.0-only（模组自身代码）
 - **第三方组件**：LGPL-2.1 / Apache-2.0 / MIT（详见 `THIRD_PARTY_NOTICES.md` 与 `LICENSES/`）
-- **GitHub Release**：https://github.com/KKKuuichi/Listentogether/releases/tag/v1.3.4
+- **GitHub Release**：https://github.com/KKKuuichi/Listentogether/releases/tag/v1.4.0
 - **源码仓库**：https://github.com/KKKuuichi/Listentogether
 - **Issue Tracker**：https://github.com/KKKuuichi/Listentogether/issues
 - **可选**：自行设计或取得授权的项目图标
 
 ## 上传前检查
 
-- [x] `mods.toml` / `fabric.mod.json` 版本为 `1.3.4`，作者为 `deepseekharness和joycode`
+- [x] `mods.toml` / `fabric.mod.json` 版本为 `1.4.0`，贡献者为 `Kuuichi鞭策下的Deekseek` 和 `joycode`，作者字段已移除
 - [x] jar / 源码包包含 `LICENSE`、`THIRD_PARTY_NOTICES.md`、`META-INF/licenses/LGPL-2.1.txt`、`META-INF/licenses/Apache-2.0.txt`
 - [x] 没有打包音乐、封面、歌词或 Mojang 资产
 - [x] 上传功能仅 OP 可用，只发送玩家主动选择的文件

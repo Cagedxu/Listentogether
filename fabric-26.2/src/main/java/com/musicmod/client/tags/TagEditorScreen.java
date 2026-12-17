@@ -3,9 +3,11 @@ package com.musicmod.client.tags;
 import com.musicmod.compat.LegacyScreen;
 import com.musicmod.compat.BlitCompat;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.musicmod.client.ClientMusicManager;
 import com.musicmod.client.ClientFileUploader;
 import com.musicmod.client.gui.BorderedEditBox;
 import com.musicmod.client.gui.CardButton;
+import com.musicmod.client.gui.LyricsTimingSetupScreen;
 import com.musicmod.client.gui.ThemedMultiLineEditBox;
 import com.musicmod.client.gui.Theme;
 import com.musicmod.i18n.Lang;
@@ -102,6 +104,8 @@ public class TagEditorScreen extends LegacyScreen {
         int lyricsBottom = y + panelH - 46;
         int lyricsH = Math.max(36, lyricsBottom - lyricsTop);
         int lyricSearchW = Math.min(96, Math.max(64, panelW / 5));
+        addRenderableWidget(new CardButton(x + panelW - lyricSearchW * 2 - 24, lyricsTop - 20,
+                lyricSearchW, 16, Component.literal(Lang.tr("打轴")), b -> openTiming()));
         addRenderableWidget(new CardButton(x + panelW - lyricSearchW - 16, lyricsTop - 20, lyricSearchW, 16,
                 Component.literal(Lang.tr("搜索歌词")), b -> openSearch(TagSearchScreen.Mode.LYRICS)));
 
@@ -141,6 +145,42 @@ public class TagEditorScreen extends LegacyScreen {
             applyCandidate(mode, candidate);
             Minecraft.getInstance().setScreenAndShow(this);
         }));
+    }
+
+    private File resolveAudioFile() {
+        if (file != null && file.isFile()) return file;
+        ClientMusicManager mgr = ClientMusicManager.getInstance();
+        String title = data.title == null ? "" : data.title.trim();
+        File current = mgr.getCurrentPlaybackFile();
+        if (current != null && current.isFile()) {
+            String currentName = mgr.getCurrentSong();
+            if (title.isEmpty() || currentName == null || currentName.equals(title)
+                    || currentName.contains(title) || title.contains(currentName)) {
+                return current;
+            }
+        }
+        if (!title.isEmpty()) {
+            File cached = mgr.findCachedFile(title);
+            if (cached != null && cached.isFile()) return cached;
+        }
+        return null;
+    }
+
+    private void openTiming() {
+        syncFields();
+        File audio = resolveAudioFile();
+        if (audio == null) {
+            status = Lang.tr("找不到本地音频文件，无法打轴");
+            return;
+        }
+        Minecraft.getInstance().setScreenAndShow(new LyricsTimingSetupScreen(this, audio, data.title,
+                data.lyrics, this::applyTimedLyrics));
+    }
+
+    public void applyTimedLyrics(String lrc) {
+        data.lyrics = lrc == null ? "" : lrc;
+        if (lyricsBox != null) lyricsBox.setValue(data.lyrics);
+        status = Lang.tr("已生成打轴歌词");
     }
 
     void openCoverChoice() {

@@ -298,7 +298,7 @@ public class MusicPlayerScreen extends LegacyScreen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         // 0.25.2：空格键暂停/继续（搜索框聚焦时不拦截）
-        if (keyCode == 44
+        if (keyCode == 32
                 && (searchBox == null || !searchBox.isFocused())) {
             onPlayPauseClicked();
             return true;

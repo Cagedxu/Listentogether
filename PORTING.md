@@ -5,7 +5,7 @@
 | 目标 | 加载器 | Minecraft | 状态 |
 | --- | --- | --- | --- |
 | 基准 | Forge | 1.20.1 | 可用；当前功能基准 |
-| 移植 | Fabric | 1.20.1 | 可用；已同步 Forge 1.3.4 主要功能 |
+| 移植 | Fabric | 1.20.1 | 可用；已同步 Forge 1.4.0 主要功能 |
 | 移植 | Fabric | 26.2 | 已完成编译、打包并发布；启动/鼠标兼容问题已修复，完整回归验证待补充 |
 | 移植 | Fabric | 26.3 | 已完成编译与打包；运行时回归验证待补充 |
 | 计划 | Fabric | 1.21.1 | **已暂停**（用户要求先不做） |
@@ -34,7 +34,7 @@ fabric-26.3/                 # Fabric 26.3 独立构建
 ## 移植版本
 
 - **Forge 1.20.1**：根目录工程，功能基准；Java 17。
-- **Fabric 1.20.1**：Java 17，Fabric Loader 0.15+，Fabric API 0.92+；已同步 1.3.4 的主要 UI、队列、标签、3D 歌词、SMTC / 音量键、播放持久化、环境音效和沉浸模式。
+- **Fabric 1.20.1**：Java 17，Fabric Loader 0.15+，Fabric API 0.92+；已同步 1.4.0 的主要 UI、队列、标签、3D 歌词、SMTC / 音量键、播放持久化、环境音效和沉浸模式。
 - **Fabric 26.2**：Java 25，Fabric Loader 0.19.3+，Fabric API 0.161.2+26.2，Loom 1.17.21，Gradle 9.5.1；已完成编译和打包，并修复了摄像机/鼠标 Mixin 签名与 26.2 鼠标按键编号兼容问题。
 - **Fabric 26.3**：Java 25，Fabric Loader 0.20.1+，Fabric API 0.169.4+26.3，Loom 1.19.7，Gradle 9.8.2；已完成编译、打包和发布。
 - **Fabric 1.21.1**：按用户要求暂停；阶段成果不保证可用。
@@ -61,9 +61,9 @@ fabric-26.3/                 # Fabric 26.3 独立构建
 - 存档数据改用 `SavedDataType`；
 - SMTC / 音量键使用 Windows native 与 JNA；
 - 已完成：
-  - Forge 1.3.4 的界面、主题、队列、歌单、标签编辑、在线搜索、歌曲删除、播放统计、环境音效、3D 歌词、沉浸模式、播放持久化等功能移植；
+  - Forge 1.4.0 的界面、主题、队列、歌单、标签编辑、在线搜索、歌曲删除、播放统计、环境音效、3D 歌词、沉浸模式、播放持久化等功能移植；
   - 客户端 / 服务端编译；
-- Fabric 26.3 构建产物 `Listentogether-1.3.4-fabric-26.3.jar`；Fabric 26.2 构建产物 `Listentogether-1.3.4-fabric-26.2.jar`。
+- Fabric 26.3 构建产物 `Listentogether-1.4.0-fabric-26.3.jar`；Fabric 26.2 构建产物 `Listentogether-1.4.0-fabric-26.2.jar`。
 - 待补充：
   - 在真实 26.3 客户端中进行完整游戏内回归（歌词、SMTC、标签、上传、沉浸模式）；
   - 联机双客户端同步验证；

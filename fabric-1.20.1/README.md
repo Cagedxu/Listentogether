@@ -1,6 +1,6 @@
 # 一起听 — Fabric 1.20.1
 
-「一起听」的 Fabric 1.20.1 移植版，对应 Forge 1.20.1 的 1.3.4。包含主题界面、播放队列、歌单、联网标签编辑、歌曲删除、3D 世界歌词、沉浸模式、SMTC / 音量键、播放模式持久化、水下音效与矿洞回音等功能。
+「一起听」的 Fabric 1.20.1 移植版，对应 Forge 1.20.1 的 1.4.0。包含主题界面、播放队列、歌单、联网标签编辑、歌曲删除、3D 世界歌词、沉浸模式、SMTC / 音量键、播放模式持久化、水下音效与矿洞回音等功能。
 
 ## 环境
 
@@ -20,7 +20,7 @@
 产物：
 
 ```text
-fabric-1.20.1/build/libs/Listentogether-1.3.4-fabric-1.20.1.jar
+fabric-1.20.1/build/libs/Listentogether-1.4.0-fabric-1.20.1.jar
 ```
 
 不需要安装根目录的 Forge 版本；客户端与服务端都需要安装对应的 Fabric 版本。服务器歌曲目录默认为 `config/musicmod/songs/`，歌单保存于 `config/musicmod/playlists.json`。
@@ -39,7 +39,7 @@ fabric-1.20.1/build/libs/Listentogether-1.3.4-fabric-1.20.1.jar
 ## 验证状态
 
 - 1.0.0 时期在 Fabric 专用服务器 + 开发客户端上验证过 WAV / MP3 / OGG / FLAC / M4A 下载与播放、双客户端同步、暂停位置、歌单持久化和 `/music` 命令。
-- 1.3.4 已完成编译与打包；1.3.4 新功能的完整联机回归仍待补充。
+- 1.4.0 已完成编译与打包；1.4.0 新功能的完整联机回归仍待补充。
 
 ## 许可证
 

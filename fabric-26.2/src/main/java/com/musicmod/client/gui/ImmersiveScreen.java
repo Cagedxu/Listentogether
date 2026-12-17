@@ -41,7 +41,7 @@ public class ImmersiveScreen extends LegacyScreen {
     private static final int ROW_HEIGHT = 30;
     private static final float LYRIC_SCALE = 1.32F;
     private static final float LYRIC_ACTIVE_SCALE = 1.58F;
-    private static final float SHOT_SECONDS = 10.0F;
+    private static final float SHOT_SECONDS = 20.0F;
     private static final double MAX_CAMERA_DISTANCE = 14.0D;
 
     private final Minecraft mc = Minecraft.getInstance();
@@ -455,9 +455,9 @@ public class ImmersiveScreen extends LegacyScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        boolean movement = keyCode == 26 || keyCode == 4 || keyCode == 22 || keyCode == 7
-                || keyCode == 44 || keyCode == 225 || keyCode == 229;
-        if (keyCode == 41 || movement || ModKeyMappings.IMMERSIVE.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers))) {
+        boolean movement = keyCode == 87 || keyCode == 65 || keyCode == 83 || keyCode == 68
+                || keyCode == 32 || keyCode == 340 || keyCode == 344;
+        if (keyCode == 256 || movement || ModKeyMappings.IMMERSIVE.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers))) {
             while (ModKeyMappings.IMMERSIVE.consumeClick()) {
             }
             onClose();

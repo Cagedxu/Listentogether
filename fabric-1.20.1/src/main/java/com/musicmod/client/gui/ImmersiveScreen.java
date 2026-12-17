@@ -39,7 +39,7 @@ public class ImmersiveScreen extends Screen {
     private static final int ROW_HEIGHT = 30;
     private static final float LYRIC_SCALE = 1.32F;
     private static final float LYRIC_ACTIVE_SCALE = 1.58F;
-    private static final float SHOT_SECONDS = 10.0F;
+    private static final float SHOT_SECONDS = 20.0F;
     private static final double MAX_CAMERA_DISTANCE = 14.0D;
 
     private final Minecraft mc = Minecraft.getInstance();

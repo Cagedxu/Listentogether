@@ -2,6 +2,7 @@ package com.musicmod.client.gui;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -9,6 +10,7 @@ import net.minecraft.client.gui.components.MultilineTextField;
 import net.minecraft.client.gui.components.Whence;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.PreeditEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -127,6 +129,19 @@ public class ThemedMultiLineEditBox extends AbstractWidget {
         out.add(NarratedElementType.TITLE, this.placeholder);
     }
 
+    @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        // 26.2/26.3 hook SDL text input through Minecraft. Without this the
+        // widget has a visible cursor but the platform never emits typed text.
+        Minecraft.getInstance().onTextInputFocusChange(this, focused);
+    }
+
+    @Override
+    public boolean preeditUpdated(PreeditEvent event) {
+        return this.isFocused();
+    }
+
     private boolean withinContentAreaPoint(double mouseX, double mouseY) {
         return mouseX >= this.getX() && mouseX < this.getX() + this.width
                 && mouseY >= this.getY() && mouseY < this.getY() + this.height;
@@ -202,16 +217,10 @@ public class ThemedMultiLineEditBox extends AbstractWidget {
         return super.keyPressed(event);
     }
 
-    private static boolean isAllowedChar(char c) {
-        return c >= 32 && c != 127;
-    }
-
     @Override
     public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
-        if (!this.isFocused()) return false;
-        String s = new String(Character.toChars(event.codepoint()));
-        if (s.length() != 1 || !isAllowedChar(s.charAt(0))) return false;
-        this.textField.insertText(s);
+        if (!this.isFocused() || !event.isAllowedChatCharacter()) return false;
+        this.textField.insertText(event.codepointAsString());
         this.scrollToCursor();
         return true;
     }

@@ -49,6 +49,7 @@ public class MusicModConfig {
         public final ForgeConfigSpec.BooleanValue detailDblClickPlay;
         public final ForgeConfigSpec.EnumValue<SortMode> sortMode;
         public final ForgeConfigSpec.EnumValue<HudPosition> hudPosition;
+        public final ForgeConfigSpec.DoubleValue timingSeekSeconds;
 
         Client(ForgeConfigSpec.Builder builder) {
             builder.comment("一起听 客户端配置（仅对本机玩家生效）").push("client");
@@ -136,6 +137,9 @@ public class MusicModConfig {
             hudPosition = builder
                     .comment("HUD 显示位置：TOP_LEFT = 左上角（默认），TOP_RIGHT = 右上角，BOTTOM_LEFT = 左下角，BOTTOM_RIGHT = 右下角，TOP_CENTER = 顶部中央")
                     .defineEnum("hudPosition", HudPosition.TOP_LEFT);
+            timingSeekSeconds = builder
+                    .comment("打轴界面 A/D 与方向键每次调整进度的秒数（默认 2 秒，范围 0.1 ~ 60，可在配置文件中修改）")
+                    .defineInRange("timingSeekSeconds", 2.0D, 0.1D, 60.0D);
             builder.pop();
         }
     }
@@ -277,6 +281,19 @@ public class MusicModConfig {
             if (CLIENT_SPEC.isLoaded()) return CLIENT.volume.get().floatValue();
         } catch (Exception ignored) {}
         return 0.4f;
+    }
+
+    /** 打轴界面每次键盘调整进度的毫秒数（配置项 timingSeekSeconds，默认 2 秒） */
+    public static long getTimingSeekMs() {
+        try {
+            if (CLIENT_SPEC.isLoaded()) {
+                double seconds = CLIENT.timingSeekSeconds.get();
+                if (Double.isFinite(seconds) && seconds > 0.0D) {
+                    return Math.max(100L, Math.round(seconds * 1000.0D));
+                }
+            }
+        } catch (Exception ignored) {}
+        return 2000L;
     }
 
     /** 获取 HUD 显示模式（默认 CARD） */

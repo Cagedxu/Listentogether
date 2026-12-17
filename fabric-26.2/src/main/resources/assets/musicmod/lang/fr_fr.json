@@ -136,5 +136,15 @@
   "§7歌词显示": "§7Affichage des paroles",
   "歌词显示: ": "Affichage des paroles : ",
   "显示罗马音": "Afficher le romaji",
-  "key.musicmod.immersive": "Mode immersif"
+  "key.musicmod.immersive": "Mode immersif",
+  "打轴": "Timing",
+  "确认": "Confirmer",
+  "请先输入歌词": "Saisissez d'abord les paroles",
+  "找不到本地音频文件，无法打轴": "Fichier audio local introuvable, timing indisponible",
+  "播放结束": "Lecture terminée",
+  "已记录": "Enregistré",
+  "至少为一句歌词打轴": "Ajoutez un timing pour au moins une ligne",
+  "还有未打轴的歌词，已保留为纯文本": "Les lignes sans timing resteront en texte brut",
+  "空格 播放/暂停  Enter/Shift/Q/E/左键 打点  W/S 或 ↑↓ 切句  A/D 或 ←→ 进度": "Espace : lecture/pause  Entrée/Maj/Q/E/Clic gauche : point  W/S ou ↑↓ : ligne  A/D ou ←→ : avancer",
+  "已生成打轴歌词": "Paroles avec timing mises à jour"
 }

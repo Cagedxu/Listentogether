@@ -40,6 +40,8 @@ public class ClientMusicManager {
     private final AtomicInteger playbackGeneration = new AtomicInteger();
     private File cacheDir;
     private File currentPlaybackFile;
+    /** 打轴试听期间静音服务器同步的主音频，不影响玩家的个人音量设置。 */
+    private volatile boolean previewMuted;
 
     // 当前播放信息
     private String pendingSongName = "";
@@ -140,7 +142,7 @@ public class ClientMusicManager {
         // 载入本地最近播放记录（内置「最近播放」歌单）
         loadRecentPlayed();
         // 应用 Forge 客户端配置中保存的个人音量
-        audioEngine.setVolume(MusicModConfig.getClientVolume());
+        audioEngine.setVolume(effectiveVolume());
     }
 
     // ==================== 服务器指令处理 ====================
@@ -410,7 +412,7 @@ public class ClientMusicManager {
         int gen = playbackGeneration.incrementAndGet();
         playbackExecutor.execute(() -> {
             if (gen != playbackGeneration.get()) return;
-            audioEngine.play(file, songName, offsetMs, MusicModConfig.getClientVolume());
+            audioEngine.play(file, songName, offsetMs, effectiveVolume());
             syncStreamDurationToTags(songName);
         });
     }
@@ -422,7 +424,7 @@ public class ClientMusicManager {
         int gen = playbackGeneration.incrementAndGet();
         playbackExecutor.execute(() -> {
             if (gen != playbackGeneration.get()) return;
-            audioEngine.play(stream, songName, fileName, offsetMs, MusicModConfig.getClientVolume());
+            audioEngine.play(stream, songName, fileName, offsetMs, effectiveVolume());
             syncStreamDurationToTags(songName);
         });
     }
@@ -448,7 +450,7 @@ public class ClientMusicManager {
         float clamped = Math.max(0.0f, Math.min(1.0f, vol));
         MusicModConfig.setClientVolume(clamped);
         MusicModConfig.saveClientConfig();
-        audioEngine.setVolume(clamped);
+        audioEngine.setVolume(previewMuted ? 0.0f : clamped);
         // 向玩家显示反馈
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
@@ -459,6 +461,17 @@ public class ClientMusicManager {
 
     public float getVolume() {
         return MusicModConfig.getClientVolume();
+    }
+
+    /** 打轴界面呼入：临时静音或恢复主音频（不改动保存的个人音量）。 */
+    public void setPreviewMuted(boolean muted) {
+        this.previewMuted = muted;
+        audioEngine.setVolume(effectiveVolume());
+    }
+
+    private float effectiveVolume() {
+        if (previewMuted) return 0.0f;
+        return Math.max(0.0f, Math.min(1.0f, MusicModConfig.getClientVolume()));
     }
 
     public AudioEngine getAudioEngine() {

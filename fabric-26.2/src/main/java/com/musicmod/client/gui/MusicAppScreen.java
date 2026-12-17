@@ -769,7 +769,7 @@ public class MusicAppScreen extends LegacyScreen {
             return true;
         }
         // ESC：关闭删除确认；否则直接关闭播放器界面
-        if (keyCode == 41) {
+        if (keyCode == 256) {
             if (deleteConfirmSong != null) {
                 deleteConfirmSong = null;
             } else {
@@ -778,7 +778,7 @@ public class MusicAppScreen extends LegacyScreen {
             return true;
         }
         // 空格暂停/继续（EditBox 聚焦时不拦截，保证正常输入空格）
-        if (keyCode == 44
+        if (keyCode == 32
                 && (songsDirBox == null || !songsDirBox.isFocused())
                 && (searchBox == null || !searchBox.isFocused())
                 && (playlistNameBox == null || !playlistNameBox.isFocused())) {

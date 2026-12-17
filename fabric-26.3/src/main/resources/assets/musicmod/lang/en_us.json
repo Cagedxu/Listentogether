@@ -520,5 +520,18 @@
   "\\\\": "\\\\",
   "§6♪ §c已删除歌曲: §f": "§6♪ §cSong deleted: §f",
   "§6♪ §e播放模式: §f": "§6♪ §ePlay mode: §f",
-  "使用 §f/music playlist add \\\\": "Use §f/music playlist add \\\\"
+  "使用 §f/music playlist add \\\\": "Use §f/music playlist add \\\\",
+  "打轴": "Timing",
+  "确认": "Confirm",
+  "请先输入歌词": "Enter lyrics first",
+  "找不到本地音频文件，无法打轴": "Local audio file not found; timing unavailable",
+  "播放结束": "Playback finished",
+  "已暂停": "Paused",
+  "已记录": "Recorded",
+  "至少为一句歌词打轴": "Time at least one lyric line",
+  "还有未打轴的歌词，已保留为纯文本": "Some lines are untimed and will remain plain text",
+  "空格 播放/暂停  Enter/Shift/Q/E/左键 打点  W/S 或 ↑↓ 切句  A/D 或 ←→ 进度": "Space: Play/Pause  Enter/Shift/Q/E/Left Click: Stamp  W/S or Up/Down: Line  A/D or Left/Right: Seek",
+  "已生成打轴歌词": "Timed lyrics updated",
+  "播放中": "Playing",
+  "调整进度": "Adjusting position"
 }

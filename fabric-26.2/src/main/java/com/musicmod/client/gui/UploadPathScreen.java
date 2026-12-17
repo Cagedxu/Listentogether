@@ -119,11 +119,11 @@ public class UploadPathScreen extends LegacyScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 41) {
+        if (keyCode == 256) {
             onClose();
             return true;
         }
-        if (keyCode == 40 || keyCode == 88) {
+        if (keyCode == 257 || keyCode == 335) {
             upload();
             return true;
         }

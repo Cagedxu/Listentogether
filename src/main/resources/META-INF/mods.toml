@@ -7,7 +7,7 @@ issueTrackerURL=""
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-authors="${mod_authors}"
+credits="${mod_contributors}"
 logoFile="icon.png"
 description='''${mod_description}'''
 
