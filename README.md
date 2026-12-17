@@ -5,7 +5,7 @@
 面向 Minecraft 的**全服同步音乐播放器** mod：由服务器统一播放，所有在线玩家同步收听同一首歌；支持 Forge 1.20.1、Fabric 1.20.1、Fabric 26.2 和 Fabric 26.3。
 
 **最新版本：1.3.4**  
-[下载 Release](https://github.com/Cagedxu/Listentogether/releases/tag/v1.3.4) · [问题反馈](https://github.com/Cagedxu/Listentogether/issues)
+[下载 Release](https://github.com/KKKuuichi/Listentogether/releases/tag/v1.3.4) · [问题反馈](https://github.com/KKKuuichi/Listentogether/issues)
 
 ---
 

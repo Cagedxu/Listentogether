@@ -6,6 +6,7 @@
   "description": "为「一起听」提供离线日语分词与汉字读音，将日语歌词转换为罗马音。",
   "authors": ["deepseekharness", "joycode"],
   "license": "GPL-3.0-only",
+  "icon": "icon.png",
   "environment": "client",
   "entrypoints": { "client": ["com.musicmod.romaji.RomajiExtension"] },
   "depends": {

@@ -11,9 +11,9 @@
   - `Listentogether-1.3.4-fabric-26.3.jar`
 - **项目许可证**：GPL-3.0-only（模组自身代码）
 - **第三方组件**：LGPL-2.1 / Apache-2.0 / MIT（详见 `THIRD_PARTY_NOTICES.md` 与 `LICENSES/`）
-- **GitHub Release**：https://github.com/Cagedxu/Listentogether/releases/tag/v1.3.4
-- **源码仓库**：https://github.com/Cagedxu/Listentogether
-- **Issue Tracker**：https://github.com/Cagedxu/Listentogether/issues
+- **GitHub Release**：https://github.com/KKKuuichi/Listentogether/releases/tag/v1.3.4
+- **源码仓库**：https://github.com/KKKuuichi/Listentogether
+- **Issue Tracker**：https://github.com/KKKuuichi/Listentogether/issues
 - **可选**：自行设计或取得授权的项目图标
 
 ## 上传前检查
