@@ -134,6 +134,7 @@ public class C2STagEditPacket {
             if (file == null || !file.isFile()) return;
             TagEditData data = new TagEditData(title, artist, album, lyrics, cover, coverMime, "server");
             AudioTagWriter.write(file, data);
+            AudioTagWriter.deleteLrcForEditor(file);
             manager.getMusicLibrary().scan();
             for (ServerPlayer p : player.level().getServer().getPlayerList().getPlayers()) {
                 manager.sendSongInfoToPlayer(p, song);

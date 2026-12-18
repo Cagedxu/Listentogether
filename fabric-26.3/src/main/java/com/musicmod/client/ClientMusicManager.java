@@ -740,6 +740,7 @@ public class ClientMusicManager {
                     data.coverMime = coverMime == null ? "image/jpeg" : coverMime;
                 }
                 AudioTagWriter.write(file, data);
+                AudioTagWriter.deleteLrcForEditor(file);
             } catch (Throwable ignored) {}
         }, "MusicMod-CacheTagSync");
         t.setDaemon(true);

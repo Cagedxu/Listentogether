@@ -73,6 +73,9 @@ public class TagEditorScreen extends LegacyScreen {
             }
         }
         setCover(data.cover);
+        if (file != null && file.isFile()) {
+            AudioTagWriter.writeLrcForEditor(file, data.lyrics);
+        }
     }
 
     private int left() { return (this.width - panelW) / 2; }
@@ -337,6 +340,7 @@ public class TagEditorScreen extends LegacyScreen {
             AudioTagWriter.Result r = AudioTagWriter.write(file, data);
             status = r.message;
             if (!r.ok) return;
+            AudioTagWriter.deleteLrcForEditor(file);
         }
         saved = true;
         if (onSaved != null) onSaved.accept(data);

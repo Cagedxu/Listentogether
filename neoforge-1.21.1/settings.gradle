@@ -1,0 +1,37 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    id 'net.neoforged.moddev.repositories' version '2.0.151'
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
+gradle.settingsEvaluated { settings ->
+    settings.pluginManagement.repositories.all { repo ->
+        if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+            def url = repo.url.toString()
+            if (url.contains('maven.neoforged.net')) {
+                repo.setUrl(URI.create(url.replace('https://maven.neoforged.net', 'https://neoforged.forgecdn.net')))
+            }
+        }
+    }
+    settings.dependencyResolutionManagement.repositories.all { repo ->
+        if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+            def url = repo.url.toString()
+            if (url.contains('maven.neoforged.net')) {
+                repo.setUrl(URI.create(url.replace('https://maven.neoforged.net', 'https://neoforged.forgecdn.net')))
+            }
+        }
+    }
+}
+
+rootProject.name = 'listentogether-neoforge-1.21.1'

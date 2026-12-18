@@ -9,9 +9,9 @@
 | 移植 | Fabric | 26.2 | 已完成编译、打包并发布；启动/鼠标兼容问题已修复，完整回归验证待补充 |
 | 移植 | Fabric | 26.3 | 已完成编译与打包；运行时回归验证待补充 |
 | 计划 | Fabric | 1.21.1 | **已暂停**（用户要求先不做） |
-| 计划 | NeoForge | 1.21.1 | **已暂停**（用户要求先不做） |
+| 移植 | NeoForge | 1.21.1 | 已完成编译与打包；游戏内运行验证待补充 |
 
-> 1.21.1 生态主流为 NeoForge；1.21.1 目标以 NeoForge 为主，当前不继续开发。
+> 1.21.1 生态主流为 NeoForge；NeoForge 1.21.1 已完成编译与打包，Fabric 1.21.1 仍按要求暂停。
 
 ## 当前工程结构
 
@@ -21,6 +21,7 @@ fabric-1.20.1/               # Fabric 1.20.1 独立构建
   src/main/java/com/musicmod/compat/   # Fabric 兼容层
   src/main/java/com/musicmod/network/  # Fabric 通信层
 fabric-1.21.1/               # Fabric 1.21.1（已暂停）
+neoforge-1.21.1/             # NeoForge 1.21.1 独立构建（Java 21 / NeoForge 21.1.268）
 fabric-26.2/                 # Fabric 26.2 独立构建（Loom 1.17.21 / Gradle 9.5.1）
   src/main/java/com/musicmod/compat/   # 26.2 兼容层与 26.3 共用结构
   src/main/java/com/musicmod/network/  # 26.2 Payload 通信
@@ -37,6 +38,7 @@ fabric-26.3/                 # Fabric 26.3 独立构建
 - **Fabric 1.20.1**：Java 17，Fabric Loader 0.15+，Fabric API 0.92+；已同步 1.4.0 的主要 UI、队列、标签、3D 歌词、SMTC / 音量键、播放持久化、环境音效和沉浸模式。
 - **Fabric 26.2**：Java 25，Fabric Loader 0.19.3+，Fabric API 0.161.2+26.2，Loom 1.17.21，Gradle 9.5.1；已完成编译和打包，并修复了摄像机/鼠标 Mixin 签名与 26.2 鼠标按键编号兼容问题。
 - **Fabric 26.3**：Java 25，Fabric Loader 0.20.1+，Fabric API 0.169.4+26.3，Loom 1.19.7，Gradle 9.8.2；已完成编译、打包和发布。
+- **NeoForge 1.21.1**：Java 21，NeoForge 21.1.268+，ModDevGradle 2.0.151，Gradle 9.8.2；已完成编译与打包，待真实客户端 / 服务端回归验证。
 - **Fabric 1.21.1**：按用户要求暂停；阶段成果不保证可用。
 
 ## Fabric 1.20.1
@@ -63,11 +65,20 @@ fabric-26.3/                 # Fabric 26.3 独立构建
 - 已完成：
   - Forge 1.4.0 的界面、主题、队列、歌单、标签编辑、在线搜索、歌曲删除、播放统计、环境音效、3D 歌词、沉浸模式、播放持久化等功能移植；
   - 客户端 / 服务端编译；
-- Fabric 26.3 构建产物 `Listentogether-1.4.0-fabric-26.3.jar`；Fabric 26.2 构建产物 `Listentogether-1.4.0-fabric-26.2.jar`。
+- Fabric 26.3 构建产物 `Listentogether-1.4.1-fabric-26.3.jar`；Fabric 26.2 构建产物 `Listentogether-1.4.1-fabric-26.2.jar`。
 - 待补充：
   - 在真实 26.3 客户端中进行完整游戏内回归（歌词、SMTC、标签、上传、沉浸模式）；
   - 联机双客户端同步验证；
   - 如发现 API 行为差异，继续修正兼容层。
+
+## NeoForge 1.21.1
+
+- ModDevGradle 2.0.151、NeoForge 21.1.268、Java 21；
+- 入口使用 `@Mod` 构造器注入 `IEventBus` / `ModContainer`，事件总线改为 NeoForge，配置规范改为 `ModConfigSpec`；
+- 网络改为可选的单通道 `CustomPacketPayload` / `StreamCodec`，通过内部包装保留原有 1.20.1 数据包编号与客户端本地回退逻辑；
+- 键位、HUD、相机事件与配置界面按 NeoForge 1.21.1 API 适配；
+- 已完成 `compileJava` 与 `build`，产物 `neoforge-1.21.1/build/libs/Listentogether-1.4.1-neoforge-1.21.1.jar`；
+- 待补充：真实客户端 / 服务端游戏内回归、联机同步与音频 / 3D 歌词 / 沉浸模式验证。
 
 ## Fabric 1.21.1 计划（暂停）
 
@@ -77,12 +88,6 @@ fabric-26.3/                 # Fabric 26.3 独立构建
 - 网络从 1.20.1 channel API 改为 `CustomPacketPayload` + `StreamCodec`；
 - 处理客户端渲染 API：`renderBackground` 签名、`ResourceLocation` 工厂、`GuiGraphics` 绘制差异；
 - 用 version overlay 维护差异，不复制整个 GUI。
-
-### NeoForge 1.21.1
-
-- 网络改为 `RegisterPayloadHandlersEvent` / payload 注册；
-- 事件、配置、客户端扩展点按 NeoForge 1.21.1 适配；
-- 与 Fabric 1.21.1 共享 1.21.1 的客户端 / 网络差异层。
 
 ## 关键风险
 

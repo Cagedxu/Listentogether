@@ -488,6 +488,7 @@ public final class LocalMusicServer {
         if (file == null || !file.isFile()) return;
         TagEditData data = new TagEditData(title, artist, album, lyrics, cover, coverMime, "client");
         AudioTagWriter.write(file, data);
+        AudioTagWriter.deleteLrcForEditor(file);
         musicLibrary.scan();
         handleRequestSongInfo(song);
         sendList();

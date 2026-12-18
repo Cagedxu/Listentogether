@@ -50,6 +50,7 @@ public class MusicModConfig {
         public final ForgeConfigSpec.EnumValue<SortMode> sortMode;
         public final ForgeConfigSpec.EnumValue<HudPosition> hudPosition;
         public final ForgeConfigSpec.DoubleValue timingSeekSeconds;
+        public final ForgeConfigSpec.BooleanValue timingSeekMigrated;
 
         Client(ForgeConfigSpec.Builder builder) {
             builder.comment("一起听 客户端配置（仅对本机玩家生效）").push("client");
@@ -138,8 +139,11 @@ public class MusicModConfig {
                     .comment("HUD 显示位置：TOP_LEFT = 左上角（默认），TOP_RIGHT = 右上角，BOTTOM_LEFT = 左下角，BOTTOM_RIGHT = 右下角，TOP_CENTER = 顶部中央")
                     .defineEnum("hudPosition", HudPosition.TOP_LEFT);
             timingSeekSeconds = builder
-                    .comment("打轴界面 A/D 与方向键每次调整进度的秒数（默认 2 秒，范围 0.1 ~ 60，可在配置文件中修改）")
-                    .defineInRange("timingSeekSeconds", 2.0D, 0.1D, 60.0D);
+                    .comment("打轴界面 A/D 与方向键每次调整进度的秒数（默认 3 秒，范围 0.1 ~ 60，可在配置文件中修改）")
+                    .defineInRange("timingSeekSeconds", 3.0D, 0.1D, 60.0D);
+            timingSeekMigrated = builder
+                    .comment("内部迁移标记，不显示在设置界面")
+                    .define("timingSeekMigrated", false);
             builder.pop();
         }
     }
@@ -283,17 +287,25 @@ public class MusicModConfig {
         return 0.4f;
     }
 
-    /** 打轴界面每次键盘调整进度的毫秒数（配置项 timingSeekSeconds，默认 2 秒） */
+    /** 打轴界面每次键盘调整进度的毫秒数（配置项 timingSeekSeconds，默认 3 秒） */
     public static long getTimingSeekMs() {
         try {
             if (CLIENT_SPEC.isLoaded()) {
+                if (!CLIENT.timingSeekMigrated.get()) {
+                    double old = CLIENT.timingSeekSeconds.get();
+                    if (Math.abs(old - 2.0D) < 1.0E-6D) {
+                        CLIENT.timingSeekSeconds.set(3.0D);
+                    }
+                    CLIENT.timingSeekMigrated.set(true);
+                    CLIENT_SPEC.save();
+                }
                 double seconds = CLIENT.timingSeekSeconds.get();
                 if (Double.isFinite(seconds) && seconds > 0.0D) {
                     return Math.max(100L, Math.round(seconds * 1000.0D));
                 }
             }
         } catch (Exception ignored) {}
-        return 2000L;
+        return 3000L;
     }
 
     /** 获取 HUD 显示模式（默认 CARD） */

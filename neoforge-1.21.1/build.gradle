@@ -1,0 +1,152 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "Listentogether-${mod_version}-neoforge-${minecraft_version}"
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    archiveVersion.set('')
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+configurations {
+    audioLibs
+}
+
+dependencies {
+    compileOnly "net.java.dev.jna:jna:5.13.0"
+    compileOnly "net.java.dev.jna:jna-platform:5.13.0"
+
+    audioLibs("com.googlecode.soundlibs:tritonus-share:0.3.7.4") { exclude group: 'junit', module: 'junit' }
+    audioLibs("com.googlecode.soundlibs:mp3spi:1.9.5.4") { exclude group: 'junit', module: 'junit' }
+    audioLibs("com.googlecode.soundlibs:vorbisspi:1.0.3.3") { exclude group: 'junit', module: 'junit' }
+    audioLibs("org.jflac:jflac-codec:1.5.2") { exclude group: 'junit', module: 'junit' }
+    audioLibs("com.tianscar.javasound:jaad:0.9.4")
+    audioLibs("net.jthink:jaudiotagger:3.0.1")
+
+    implementation("com.googlecode.soundlibs:tritonus-share:0.3.7.4") { exclude group: 'junit', module: 'junit' }
+    implementation("com.googlecode.soundlibs:mp3spi:1.9.5.4") { exclude group: 'junit', module: 'junit' }
+    implementation("com.googlecode.soundlibs:vorbisspi:1.0.3.3") { exclude group: 'junit', module: 'junit' }
+    implementation("org.jflac:jflac-codec:1.5.2") { exclude group: 'junit', module: 'junit' }
+    implementation("com.tianscar.javasound:jaad:0.9.4")
+    implementation("net.jthink:jaudiotagger:3.0.1")
+}
+
+def mergedServicesDir = layout.buildDirectory.dir('merged-services')
+
+tasks.register('generateMergedServices') {
+    outputs.dir(mergedServicesDir)
+    doLast {
+        def svcDir = new File(mergedServicesDir.get().asFile, 'META-INF/services')
+        svcDir.mkdirs()
+        new File(svcDir, 'javax.sound.sampled.spi.AudioFileReader').text = '''\
+            com.musicmod.audio.AACFileReader
+            javazoom.spi.mpeg.sampled.file.MpegAudioFileReader
+            javazoom.spi.vorbis.sampled.file.VorbisAudioFileReader
+            org.jflac.sound.spi.FlacAudioFileReader
+            '''.stripIndent()
+        new File(svcDir, 'javax.sound.sampled.spi.FormatConversionProvider').text = '''\
+            javazoom.spi.mpeg.sampled.convert.MpegFormatConversionProvider
+            javazoom.spi.vorbis.sampled.convert.VorbisFormatConversionProvider
+            org.jflac.sound.spi.FlacFormatConversionProvider
+            '''.stripIndent()
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    filteringCharset = 'UTF-8'
+    var replaceProperties = [
+            minecraft_version   : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version         : neo_version,
+            loader_version_range: loader_version_range,
+            mod_id              : mod_id,
+            mod_name            : mod_name,
+            mod_license         : mod_license,
+            mod_version         : mod_version,
+            mod_contributors    : mod_contributors,
+            mod_description     : mod_description,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    dependsOn generateMergedServices
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from(configurations.audioLibs.collect { zipTree(it) }) {
+        exclude 'META-INF/services/**'
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+        exclude 'META-INF/MANIFEST.MF'
+        exclude 'module-info.class'
+        exclude 'net/sourceforge/jaad/spi/javasound/AACAudioFileReader.class'
+        exclude 'net/sourceforge/jaad/spi/javasound/AACAudioFileFormatType.class'
+        exclude 'net/sourceforge/jaad/spi/javasound/AudioInputStream.class'
+        exclude 'net/sourceforge/jaad/spi/javasound/AsynchronousAudioInputStream.class'
+        exclude 'net/sourceforge/jaad/spi/javasound/CircularBuffer*.class'
+        exclude 'net/sourceforge/jaad/spi/javasound/MP4AudioInputStream.class'
+        // Minecraft 1.21.1 already ships the jorbis module (including jogg).
+        // Shipping these classes again makes ModLauncher fail with a split-package
+        // module ResolutionException ("Modules musicmod and jorbis export package
+        // com.jcraft.jorbis to module minecraft").
+        exclude 'com/jcraft/**'
+    }
+    from(mergedServicesDir)
+
+    from('LICENSE')
+    from('THIRD_PARTY_NOTICES.md')
+    from('LICENSES') {
+        into 'META-INF/licenses'
+    }
+
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_contributors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : mod_version,
+                'Implementation-Vendor'   : mod_contributors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}

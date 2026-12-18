@@ -6,7 +6,9 @@
   "client": [
     "CameraMixin",
     "KeyboardHandlerMixin",
-    "MouseHandlerMixin"
+    "MouseHandlerMixin",
+    "ScreenInvoker",
+    "PauseScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

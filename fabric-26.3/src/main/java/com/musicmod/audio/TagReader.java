@@ -7,7 +7,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Locale;
@@ -187,13 +190,50 @@ public class TagReader {
             if ((x & 0xFF) > 0x7F) { hasHigh = true; break; }
         }
         if (!hasHigh) return new String(b, StandardCharsets.ISO_8859_1);
-        for (Charset cs : new Charset[]{CS_MS932, CS_GBK}) {
-            try {
-                String s = new String(b, cs);
-                if (s.indexOf('\uFFFD') < 0) return s;
-            } catch (Exception ignored) {}
+        String utf8 = decodeUtf8Strict(b);
+        if (utf8 != null) return utf8;
+        String ms932 = decodeStrict(b, CS_MS932);
+        String gbk = decodeStrict(b, CS_GBK);
+        // GBK bytes can accidentally decode as halfwidth katakana under Shift_JIS.
+        // In that case prefer the GBK reading when it is a valid Chinese string.
+        if (ms932 != null && (ms932.indexOf('\uFFFD') >= 0 || hasHalfwidthKatakana(ms932))
+                && gbk != null && gbk.indexOf('\uFFFD') < 0) {
+            return gbk;
         }
+        if (ms932 != null && ms932.indexOf('\uFFFD') < 0) return ms932;
+        if (gbk != null && gbk.indexOf('\uFFFD') < 0) return gbk;
         return new String(b, StandardCharsets.ISO_8859_1);
+    }
+
+    private static String decodeStrict(byte[] b, Charset charset) {
+        try {
+            return charset.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(b)).toString();
+        } catch (CharacterCodingException e) {
+            return null;
+        }
+    }
+
+    private static boolean hasHalfwidthKatakana(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= '\uFF61' && c <= '\uFF9F') return true;
+        }
+        return false;
+    }
+
+    /** 严格按 UTF-8 解码，失败返回 null。用于识别新写入工具生成的 UTF-8 标签。 */
+    private static String decodeUtf8Strict(byte[] b) {
+        try {
+            return StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(b)).toString();
+        } catch (CharacterCodingException e) {
+            return null;
+        }
     }
 
     private static String decodeUtf16(byte[] b) {
@@ -514,6 +554,8 @@ public class TagReader {
      * 部分编码器还会写入 "ID3 " chunk（内容为标准 ID3v2 数据）。
      */
     private static void readWav(File file, SongTags tags) throws IOException {
+        SongTags infoTags = new SongTags(tags.fileName);
+        SongTags id3Tags = new SongTags(tags.fileName);
         try (RandomAccessFile raf = new RandomAccessFile(file, "r")) {
             byte[] head = new byte[12];
             if (raf.read(head) != 12) return;
@@ -544,7 +586,7 @@ public class TagReader {
                     int readLen = Math.min(chunkSize, MAX_SCAN);
                     byte[] listData = new byte[readLen];
                     raf.readFully(listData);
-                    try { parseWavListInfo(listData, tags); } catch (Exception ignored) {}
+                    try { parseWavListInfo(listData, infoTags); } catch (Exception ignored) {}
                     if (readLen < chunkSize) raf.skipBytes(chunkSize - readLen);
                     if ((chunkSize & 1) != 0) raf.skipBytes(1);
                 } else if ((id.equalsIgnoreCase("ID3 ") || id.equals("id3\0")) && chunkSize > 10) {
@@ -554,7 +596,7 @@ public class TagReader {
                     if (id3Data[0] == 'I' && id3Data[1] == 'D' && id3Data[2] == '3') {
                         byte[] id3Head = Arrays.copyOfRange(id3Data, 0, 10);
                         byte[] id3Body = Arrays.copyOfRange(id3Data, 10, id3Data.length);
-                        try { parseId3v2Tag(id3Head, id3Body, tags); } catch (Exception ignored) {}
+                        try { parseId3v2Tag(id3Head, id3Body, id3Tags); } catch (Exception ignored) {}
                     }
                     if (readLen < chunkSize) raf.skipBytes(chunkSize - readLen);
                     if ((chunkSize & 1) != 0) raf.skipBytes(1);
@@ -564,6 +606,24 @@ public class TagReader {
             }
             if (byteRate > 0 && dataSize > 0) tags.durationMs = dataSize * 1000L / byteRate;
         }
+        // WAV 的 LIST/INFO 可能存在 GBK/乱码数据；内嵌 ID3 更可靠，优先采用 ID3。
+        tags.title = prefer(id3Tags.title, infoTags.title);
+        tags.artist = prefer(id3Tags.artist, infoTags.artist);
+        tags.album = prefer(id3Tags.album, infoTags.album);
+        tags.lyrics = prefer(id3Tags.lyrics, infoTags.lyrics);
+        tags.lyricsAlt = prefer(id3Tags.lyricsAlt, infoTags.lyricsAlt);
+        if (id3Tags.coverImage != null) {
+            tags.coverImage = id3Tags.coverImage;
+            tags.coverMime = id3Tags.coverMime;
+        } else if (infoTags.coverImage != null) {
+            tags.coverImage = infoTags.coverImage;
+            tags.coverMime = infoTags.coverMime;
+        }
+    }
+
+    private static String prefer(String primary, String fallback) {
+        if (primary != null && !primary.isBlank()) return primary;
+        return fallback == null ? "" : fallback;
     }
 
     /** 解析 WAV LIST/INFO chunk 中的标签子块 */
